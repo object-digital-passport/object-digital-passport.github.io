@@ -1,14 +1,16 @@
 # ODP — эталонный сайт
 
-<p align="center"><img src="https://raw.githubusercontent.com/object-digital-passport/design-kit/a72e506b0c89c1cbc6474db59439c172b122c91d/brand/odp-mark-black.png" alt="ODP — original white mark on black" width="240"></p>
-
 *Перевод справочно. Оригинал — только на английском: [`README.md`](README.md). При расхождении верен английский.*
 
 Пример веб-интерфейса для **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: зарегистрировать профиль, выпустить паспорт объекта и проверить его. Живёт на **https://object-digital-passport.github.io/**.
 
-[**Проверить паспорт**](https://object-digital-passport.github.io/verify-07.html) · [Зарегистрировать профиль](https://object-digital-passport.github.io/profile-07.html) · [Выпустить паспорт](https://object-digital-passport.github.io/issue-07.html) · [Обзор ODP](https://github.com/object-digital-passport)
+**[Проверить существующий паспорт](https://object-digital-passport.github.io/verify-07.html)** — кошелёк не нужен. Веб-верификатор проверяет регистрацию и статус отзыва; с файлом `.odpass` также проверяет соответствие предоставленных файлов реестру. Полнота результатов по §11 SPEC ещё проверяется. Подлинность объекта и личность издателя оцениваются отдельно.
 
-Для проверки не нужны кошелёк и комиссия протокола. v0.7 — альфа; для выпуска используйте отдельный тестовый кошелёк и нечувствительные данные. [Проверка ранних версий](https://object-digital-passport.github.io/verify.html).
+**Выпуск в Polygon:** v0.7 — альфа без независимого аудита. Используйте отдельный кошелёк и тестовые данные. Один кошелёк регистрирует один постоянный профиль; операции требуют сетевой комиссии.
+
+[Зарегистрировать профиль](https://object-digital-passport.github.io/profile-07.html) · [Выпустить паспорт](https://object-digital-passport.github.io/issue-07.html) · [Ранние поколения](https://object-digital-passport.github.io/verify.html) · [Обзор ODP](https://github.com/object-digital-passport)
+
+<p align="center"><img src="https://raw.githubusercontent.com/object-digital-passport/design-kit/a72e506b0c89c1cbc6474db59439c172b122c91d/brand/odp-mark-black.png" alt="ODP — белый оригинальный знак на чёрном фоне" width="240"></p>
 
 ## Это одна реализация, а не стандарт
 
@@ -30,7 +32,7 @@
 
 ```bash
 TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && cd "$TMP" && python3 -m http.server 8080
-# → http://127.0.0.1:8080/verify.html
+# → http://127.0.0.1:8080/verify-07.html
 ```
 
 Только статические файлы, без шага сборки — поэтому бандл WalletConnect закоммичен, а не собирается при деплое.
@@ -45,7 +47,7 @@ cd backend && npm install && npm run build:wc
 
 ## С каким реестром он говорит
 
-Адрес развёрнутого контракта подставляется во время деплоя из секрета Actions `ODP_CONTRACT_ADDRESS`, а при его отсутствии берётся значение, записанное в страницах. Актуальные адреса всех версий протокола — в [таблице деплоя](https://github.com/object-digital-passport/specifications/blob/main/docs/GUIDE.md#current-release).
+Страница `/verify-07.html` использует утверждённое развёртывание v0.7 в Polygon (chain ID 137); клиент проверяет хеш байткода ядра. `ODP_CONTRACT_ADDRESS` настраивает страницы ранних поколений. См. [манифест развёртываний](https://github.com/object-digital-passport/specifications/blob/main/chain/generations.json).
 
 ## История
 

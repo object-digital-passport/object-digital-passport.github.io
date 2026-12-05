@@ -1,14 +1,16 @@
 # ODP — Reference Web App
 
-<p align="center"><img src="https://raw.githubusercontent.com/object-digital-passport/design-kit/a72e506b0c89c1cbc6474db59439c172b122c91d/brand/odp-mark-black.png" alt="ODP — original white mark on black" width="240"></p>
-
 *По-русски: [`README.ru.md`](README.ru.md).*
 
 The example web interface for **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: register a profile, issue a passport for an object, and verify one. Live at **https://object-digital-passport.github.io/**.
 
-[**Verify a passport**](https://object-digital-passport.github.io/verify-07.html) · [Register a profile](https://object-digital-passport.github.io/profile-07.html) · [Issue a passport](https://object-digital-passport.github.io/issue-07.html) · [ODP overview](https://github.com/object-digital-passport)
+**[Check an existing passport](https://object-digital-passport.github.io/verify-07.html)** — no wallet required. Check v0.7 registration and withdrawal status; supply an `.odpass` to check supplied files against the registry. Full SPEC §11 result reporting remains under review. Object authenticity and issuer identity require separate evidence.
 
-Verification needs no wallet or protocol fee. v0.7 is alpha; use a dedicated test wallet and non-sensitive data for issuance. [Legacy verifier](https://object-digital-passport.github.io/verify.html).
+**Issue on Polygon:** v0.7 is unaudited alpha. Use a dedicated test wallet and non-sensitive data. A wallet registers one permanent profile; transactions incur network fees.
+
+[Register a profile](https://object-digital-passport.github.io/profile-07.html) · [Issue a passport](https://object-digital-passport.github.io/issue-07.html) · [Earlier generations](https://object-digital-passport.github.io/verify.html) · [ODP overview](https://github.com/object-digital-passport)
+
+<p align="center"><img src="https://raw.githubusercontent.com/object-digital-passport/design-kit/a72e506b0c89c1cbc6474db59439c172b122c91d/brand/odp-mark-black.png" alt="ODP — original white mark on black" width="240"></p>
 
 ## This is one implementation, not the standard
 
@@ -30,7 +32,7 @@ Anything this site does that the specification does not require is a choice made
 
 ```bash
 TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && cd "$TMP" && python3 -m http.server 8080
-# → http://127.0.0.1:8080/verify.html
+# → http://127.0.0.1:8080/verify-07.html
 ```
 
 Static files only, no build step — which is why the WalletConnect bundle is committed rather than built on deploy.
@@ -45,7 +47,7 @@ cd backend && npm install && npm run build:wc
 
 ## Which registry it talks to
 
-The deployed contract address is injected at deploy time from the `ODP_CONTRACT_ADDRESS` Actions secret, and falls back to the value written into the pages. Current addresses for every protocol version are in the [deployment table](https://github.com/object-digital-passport/specifications/blob/main/docs/GUIDE.md#current-release).
+Open `/verify-07.html` for v0.7. Its reader uses the approved Polygon deployment (chain ID 137) and checks the core runtime hash. `ODP_CONTRACT_ADDRESS` configures the legacy pages. See the [deployment manifest](https://github.com/object-digital-passport/specifications/blob/main/chain/generations.json).
 
 ## History
 
