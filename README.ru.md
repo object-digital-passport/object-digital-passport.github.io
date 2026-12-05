@@ -2,9 +2,11 @@
 
 *Перевод справочно. Оригинал — только на английском: [`README.md`](README.md). При расхождении верен английский.*
 
-Пример веб-интерфейса для **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: зарегистрировать личность, выпустить паспорт объекта и проверить его. Живёт на **https://object-digital-passport.github.io/**.
+Пример веб-интерфейса для **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: зарегистрировать профиль, выпустить паспорт объекта и проверить его. Живёт на **https://object-digital-passport.github.io/**.
 
-Проверка бесплатна и не требует кошелька: [**проверить что-нибудь**](https://object-digital-passport.github.io/verify.html).
+[**Проверить паспорт**](https://object-digital-passport.github.io/verify-07.html) · [Зарегистрировать профиль](https://object-digital-passport.github.io/profile-07.html) · [Выпустить паспорт](https://object-digital-passport.github.io/issue-07.html) · [Обзор ODP](https://github.com/object-digital-passport)
+
+Для проверки не нужны кошелёк и комиссия протокола. v0.7 — альфа; для выпуска используйте отдельный тестовый кошелёк и нечувствительные данные. [Проверка ранних версий](https://object-digital-passport.github.io/verify.html).
 
 ## Это одна реализация, а не стандарт
 
@@ -13,7 +15,7 @@
 - **[Спецификация](https://github.com/object-digital-passport/specifications/blob/main/SPEC.md)** — что такое паспорт и как работает проверка ([перевод](https://github.com/object-digital-passport/specifications/blob/main/docs/ru/SPEC.md))
 - **[Контракты, схема, развёрнутые адреса](https://github.com/object-digital-passport/specifications)**
 
-Всё, что этот сайт делает сверх требований спецификации, — это выбор, сделанный здесь, и вы вправе сделать другой. Ничего привилегированного в этом сайте нет: паспорт, зарегистрированный через него, читается любой реализацией, навсегда, ни у кого не спрашивая.
+Всё, что этот сайт делает сверх требований спецификации, — это выбор, сделанный здесь, и вы вправе сделать другой. Ничего привилегированного в этом сайте нет: любая соответствующая стандарту реализация может проверять его паспорта по исходному реестру и файлам без разрешения сайта. Долгосрочная проверка зависит от доступности реестра и файлов.
 
 | Путь | Роль |
 |------|------|
