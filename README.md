@@ -1,10 +1,12 @@
-# ODP — reference website
+# ODP — Reference Web App
 
 *По-русски: [`README.ru.md`](README.ru.md).*
 
-The example web interface for **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: register an identity, issue a passport for an object, and verify one. Live at **https://object-digital-passport.github.io/**.
+The example web interface for **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: register a profile, issue a passport for an object, and verify one. Live at **https://object-digital-passport.github.io/**.
 
-Verification is free and needs no wallet: [**verify something**](https://object-digital-passport.github.io/verify.html).
+[**Verify a passport**](https://object-digital-passport.github.io/verify-07.html) · [Register a profile](https://object-digital-passport.github.io/profile-07.html) · [Issue a passport](https://object-digital-passport.github.io/issue-07.html) · [ODP overview](https://github.com/object-digital-passport)
+
+Verification needs no wallet or protocol fee. v0.7 is alpha; use a dedicated test wallet and non-sensitive data for issuance. [Legacy verifier](https://object-digital-passport.github.io/verify.html).
 
 ## This is one implementation, not the standard
 
@@ -13,7 +15,7 @@ The protocol lives in its own repository, and it is the normative source:
 - **[Specification](https://github.com/object-digital-passport/specifications/blob/main/SPEC.md)** — what a passport is and how verification works
 - **[Contracts, schema, deployed addresses](https://github.com/object-digital-passport/specifications)**
 
-Anything this site does that the specification does not require is a choice made here, and you are free to make a different one. Nothing about this site is privileged: a passport registered through it is readable by any implementation, forever, without asking anyone.
+Anything this site does that the specification does not require is a choice made here, and you are free to make a different one. Nothing about this site is privileged: any conforming implementation can verify its passports using their original registry and files, without permission from the website. Long-term verification depends on access to both.
 
 | Path | Role |
 |------|------|
