@@ -1,5 +1,7 @@
 # ODP — Reference Web App
 
+<p align="center"><img src="https://raw.githubusercontent.com/object-digital-passport/design-kit/a72e506b0c89c1cbc6474db59439c172b122c91d/brand/odp-mark-black.png" alt="ODP — original white mark on black" width="240"></p>
+
 *По-русски: [`README.ru.md`](README.ru.md).*
 
 The example web interface for **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: register a profile, issue a passport for an object, and verify one. Live at **https://object-digital-passport.github.io/**.

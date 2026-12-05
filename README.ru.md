@@ -1,5 +1,7 @@
 # ODP — эталонный сайт
 
+<p align="center"><img src="https://raw.githubusercontent.com/object-digital-passport/design-kit/a72e506b0c89c1cbc6474db59439c172b122c91d/brand/odp-mark-black.png" alt="ODP — original white mark on black" width="240"></p>
+
 *Перевод справочно. Оригинал — только на английском: [`README.md`](README.md). При расхождении верен английский.*
 
 Пример веб-интерфейса для **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: зарегистрировать профиль, выпустить паспорт объекта и проверить его. Живёт на **https://object-digital-passport.github.io/**.
