@@ -1,5 +1,7 @@
 # ODP — эталонный сайт
 
+[🇬🇧 English](README.md) · **🇷🇺 Русский**
+
 *Перевод справочно. Оригинал — только на английском: [`README.md`](README.md). При расхождении верен английский.*
 
 Пример веб-интерфейса для **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: зарегистрировать личность, выпустить паспорт объекта и проверить его. Живёт на **https://object-digital-passport.github.io/**.

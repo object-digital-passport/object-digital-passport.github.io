@@ -1,6 +1,6 @@
 # Contributing to the reference website
 
-*По-русски: [`CONTRIBUTING.ru.md`](CONTRIBUTING.ru.md).*
+**🇬🇧 English** · [🇷🇺 Русский](CONTRIBUTING.ru.md)
 
 This repository is **one implementation** of [Object Digital
 Passport](https://github.com/object-digital-passport/specifications), not the standard. That
