@@ -20,14 +20,14 @@ async function preparePassport(document, {issuer, issuerType, ethers} = {}) {
  // Mint strings are taken from the same NFC-normalized bytes that are hashed.
  const canonical=canonicalize(document),d=parseJSON(canonical);
  if(!validate(d))throw new Error('Schema: '+JSON.stringify(validate.errors));
- // Optional: verifiers do not know the issuer type; issuers that supply it get the ABI7 B-only edition rule.
+ // Optional: verifiers do not know the issuer type; issuers that supply it get the v0.7 B-only edition rule.
  if(issuerType!==undefined && !['C','B','P','M'].includes(issuerType))throw new Error('Invalid issuer type');
  for(const [k,max] of [['title',128],['authorName',128],['shortDescription',256],['domain',128]])if(new TextEncoder().encode(d[k]??'').length>max)throw new Error(k+' byte limit');
  if(!Number.isSafeInteger(d.registeredAt))throw new Error('Invalid preparation time');
  const dt=new Date(d.registeredAt*1000),iso=dt.toISOString().replace('.000Z','Z');
  if(d.registration.utcIso8601!==iso || d.registration.localIso8601!==iso.replace('Z','+00:00') || d.year!==dt.getUTCFullYear() || d.month!==dt.getUTCMonth()+1)throw new Error('Inconsistent preparation time');
  if(d.edition.number && d.edition.total && d.edition.number>d.edition.total)throw new Error('Edition number exceeds total');
- // A `role: "preview"` photo is the public lightweight copy (ABI 0.7-redesign-8 previewHash), never the primary photo.
+ // A `role: "preview"` photo is the public lightweight copy (v0.7 previewHash), never the primary photo.
  const allPhotos=d.anchors.filter(a=>a.type==='photo'),previews=allPhotos.filter(a=>a.data?.role==='preview'),photos=allPhotos.filter(a=>a.data?.role!=='preview'),primary=photos.filter(a=>a.data?.role==='primary');
  if(primary.length>1 || (photos.length>1 && primary.length!==1))throw new Error('Ambiguous primary photo');
  if(previews.length>1)throw new Error('Multiple preview photos');

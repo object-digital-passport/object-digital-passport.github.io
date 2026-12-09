@@ -1,4 +1,4 @@
-/* Read-only access to the owner-approved ODP 0.7-redesign-8 deployment. */
+/* Read-only access to the owner-approved ODP v0.7 deployment. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.ODPV07Reader = factory();
