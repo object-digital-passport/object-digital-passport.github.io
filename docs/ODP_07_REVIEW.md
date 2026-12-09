@@ -9,7 +9,7 @@ The 0.7 pages are `verify-07.html`, `profile-07.html`, `issue-07.html` and `rele
 | Requirement | Implementation and local evidence | Boundary |
 | --- | --- | --- |
 | iPhone identity and new logo | `frontend/odp-logo.png` is byte-identical to `apple-app/Resources/Assets.xcassets/ODPLogo.imageset/ODPLogoWhite.png`; `frontend/css/odp-home.css` defines the monochrome layout. Playwright checks mobile and desktop widths. | Layout checks are not a visual design approval. |
-| Pinned 0.7-redesign-8 | `backend/config/odp-0.7/generation.json`, ABI files and `odp-v07-reader.js`; reader tests and isolated-chain runtime-hash checks. | No public Polygon connection was made. |
+| Pinned deployed v0.7 interface | `backend/config/odp-0.7/generation.json`, ABI files and `odp-v07-reader.js`; reader tests and isolated-chain runtime-hash checks. | No public Polygon connection was made. |
 | Walletless lookup and existing editions | `verify-07.html`, `odp-v07-verify.js` and the reader; unit tests cover snapshot and satellite checks, and the isolated chain covers edition opening and activation. | Browser scenarios use simulated reader responses; an individual item's possession or authenticity is not established. |
 | C/B/P/M and three unique object types | Profile, draft and issuance modules; isolated-chain tests register all four roles and run physical, digital and mixed draft-to-export paths. | Wallet interactions in Playwright are simulated. |
 | `.odpass` export and checking | Export, ZIP and bundle modules; exporter re-reads and verifies its archive against the local chain. Bundle tests include edition address-list integrity. | Local integrity alone does not confirm public registration. |
