@@ -1,6 +1,6 @@
 # ODP — reference website
 
-*По-русски: [`README.ru.md`](README.ru.md).*
+**🇬🇧 English** · [🇷🇺 Русский](README.ru.md)
 
 The example web interface for **[Object Digital Passport](https://github.com/object-digital-passport/specifications)**: register an identity, issue a passport for an object, and verify one. Live at **https://object-digital-passport.github.io/**.
 
