@@ -54,3 +54,12 @@ test("only the registry's EC(12) revert is not-found; empty or other reverts sta
   assert.equal(view.lookupFailure({ code: "NETWORK_ERROR" }), "error");
   assert.equal(view.lookupFailure(new Error("timeout")), "error");
 });
+
+test("a missing profile (EC(2)) is not-found only when asked for code 2", () => {
+  const ec2 = "0x9d62d4fc" + "0".repeat(63) + "2";
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", errorName: "EC", errorArgs: [2] }, 2), "notFound");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", data: ec2 }, 2), "notFound");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", data: ec2 }), "error");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", errorName: "EC", errorArgs: [12] }, 2), "error");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", data: "0x" }, 2), "error");
+});

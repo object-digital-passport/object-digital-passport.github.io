@@ -16,8 +16,8 @@
   Object.assign(copy.ru,{activationBlock:"Блок активации",activationBlockUnavailable:"Не удалось подтвердить блок события активации"});
   Object.assign(copy.en, { scan: "Scan passport QR code", closeScan: "Close camera", scanUnavailable: "The QR scanner could not start. Enter the passport ID or select an .odpass file.", scanInvalid: "This QR code does not contain a supported passport ID." });
   Object.assign(copy.ru, { scan: "Сканировать QR-код паспорта", closeScan: "Закрыть камеру", scanUnavailable: "Не удалось запустить сканер. Введите номер паспорта или выберите файл .odpass.", scanInvalid: "В этом QR-коде нет номера паспорта поддерживаемого формата." });
-  Object.assign(copy.en, {profileTitle:"Verify a profile",profileLabel:"Profile ID",profileButton:"Check profile",profileInvalid:"Enter a C, B, P or M profile ID in the format B-123-456-789-012.",profileFound:"Profile found in the ODP 0.7 registry",profileWallet:"Registered wallet",profileDate:"Registered at",profileDetail:"Registration does not establish the identity of the wallet holder."});
-  Object.assign(copy.ru, {profileTitle:"Проверить профиль",profileLabel:"Номер профиля",profileButton:"Проверить профиль",profileInvalid:"Введите номер C, B, P или M в формате B-123-456-789-012.",profileFound:"Профиль найден в реестре ODP 0.7",profileWallet:"Зарегистрированный кошелёк",profileDate:"Дата регистрации",profileDetail:"Регистрация не подтверждает личность владельца кошелька."});
+  Object.assign(copy.en, {profileTitle:"Verify a profile",profileLabel:"Profile ID",profileButton:"Check profile",profileInvalid:"Enter a C, B, P or M profile ID in the format B-123-456-789-012.",profileNotFound:"No ODP 0.7 profile with this ID was found in the approved registry.",profileFound:"Profile found in the ODP 0.7 registry",profileWallet:"Registered wallet",profileDate:"Registered at",profileDetail:"Registration does not establish the identity of the wallet holder."});
+  Object.assign(copy.ru, {profileTitle:"Проверить профиль",profileLabel:"Номер профиля",profileButton:"Проверить профиль",profileInvalid:"Введите номер C, B, P или M в формате B-123-456-789-012.",profileNotFound:"Профиль с таким номером не найден в утверждённом реестре ODP 0.7.",profileFound:"Профиль найден в реестре ODP 0.7",profileWallet:"Зарегистрированный кошелёк",profileDate:"Дата регистрации",profileDetail:"Регистрация не подтверждает личность владельца кошелька."});
   Object.assign(copy.en, { legacy: "Legacy ODP 0.6 verifier", intro: "Enter a passport ID or odp:// locator, or paste a link to a passport, to read its registration. No wallet, password or recovery phrase is needed.", generationTitle: "Verifying against", generationLabel: "Generation", chainLabel: "Network", registryLabel: "Registry", generationNote: "Fixed in this page. A passport is never matched to a generation by its ID.", availabilityTitle: "What this page can and cannot do", legacyTitle: "Records from ODP 0.6", legacyBody: "ODP 0.6 is a separate registry. It is never read here and is never upgraded to 0.7. The legacy verifier is a separate tool for existing 0.6 records. It also contains wallet tools; this page never sends transactions.", legacyOpen: "Open the ODP 0.6 verifier", notFound: "No ODP 0.7 record with this ID was found in the approved registry.", notFoundLegacy: "This page does not read ODP 0.6. If the passport was issued under 0.6, check it in the legacy verifier:", fileCheckTitle: "Check a file against this passport", fileCheckHint: "Select an original (photo or digital file). It is hashed in your browser and compared with the hashes in the verified archive. Nothing is uploaded.", fileCheckLabel: "File to compare (needs a verified .odpass first)", copyAddress: "Copy", copied: "Copied", copyFailed: "Not copied. Select the address above and copy it manually.", fileCheckBlocked: "Not available yet: first select an .odpass archive that is confirmed against the registry.", fileChecking: "Hashing the file…", fileNoMatch: "This file does not match any original declared in the passport.", fileMatch_file: "This file is identical to the digital original declared in the passport.", fileMatch_photo: "This file is identical to the primary photo declared in the passport.", fileMatch_preview: "This file is identical to the preview photo declared in the passport.", fileMatch_extra: "This file is identical to an additional photo declared in the passport, not the primary photo recorded in the registry.", fileError: "The file could not be read.", cardTitle: "Passport card, from the verified archive", description: "Description", objectType: "Object type", anchorsHash: "Anchors hash: matches the registry", unchecked: "Recorded but not verified by this page", photoAlt: "Preview photo from the archive", stateAvailable: "Available", stateAfter: "After an archive is verified", stateUnavailable: "Not available in 0.7", cap_lookup: "Look up a passport by ID, link or QR code", cap_bundle: "Check an .odpass archive against the registry", cap_file: "Compare a file with the originals in a verified archive", cap_profile: "Look up a profile", cap_nfc: "Offline NFC payload check", cap_paff: "P affiliation audit", cap_attest: "Anchor a document hash (sends a transaction)", registry: "Registry", edition: "Edition" });
   Object.assign(copy.ru, { legacy: "Прежний проверяющий ODP 0.6", intro: "Введите номер паспорта, адрес odp:// или ссылку на паспорт, чтобы прочитать запись в реестре. Кошелёк, пароль и секретная фраза не нужны.", generationTitle: "Проверка выполняется по", generationLabel: "Поколение", chainLabel: "Сеть", registryLabel: "Реестр", generationNote: "Зафиксировано в этой странице. Поколение никогда не определяется по номеру паспорта.", availabilityTitle: "Что эта страница умеет и не умеет", legacyTitle: "Записи ODP 0.6", legacyBody: "ODP 0.6 — отдельный реестр. Здесь он не читается и записи не переносятся в 0.7. Прежний проверяющий — отдельный инструмент для существующих записей 0.6. В нём есть и инструменты с кошельком; эта страница транзакций не отправляет.", legacyOpen: "Открыть проверку ODP 0.6", notFound: "В утверждённом реестре ODP 0.7 нет записи с таким номером.", notFoundLegacy: "Эта страница не читает ODP 0.6. Если паспорт выпущен в 0.6, проверьте его в прежнем проверяющем:", fileCheckTitle: "Сверить файл с паспортом", fileCheckHint: "Выберите оригинал (фото или цифровой файл). Хеш считается в браузере и сравнивается с хешами проверенного архива. Ничего не отправляется.", fileCheckLabel: "Файл для сверки (сначала нужен проверенный .odpass)", copyAddress: "Копировать", copied: "Скопировано", copyFailed: "Не скопировано. Выделите адрес выше и скопируйте вручную.", fileCheckBlocked: "Пока недоступно: сначала выберите архив .odpass, подтверждённый по реестру.", fileChecking: "Считаем хеш файла…", fileNoMatch: "Файл не совпадает ни с одним оригиналом, указанным в паспорте.", fileMatch_file: "Файл идентичен цифровому оригиналу, указанному в паспорте.", fileMatch_photo: "Файл идентичен основной фотографии, указанной в паспорте.", fileMatch_preview: "Файл идентичен фотографии-превью, указанной в паспорте.", fileMatch_extra: "Файл идентичен дополнительной фотографии, указанной в паспорте, а не основной, записанной в реестре.", fileError: "Не удалось прочитать файл.", cardTitle: "Карточка паспорта из проверенного архива", description: "Описание", objectType: "Тип объекта", anchorsHash: "Хеш якорей: совпадает с реестром", unchecked: "Записано, но эта страница не проверяет", photoAlt: "Фотография-превью из архива", stateAvailable: "Доступно", stateAfter: "После проверки архива", stateUnavailable: "Недоступно в 0.7", cap_lookup: "Найти паспорт по номеру, ссылке или QR-коду", cap_bundle: "Сверить архив .odpass с реестром", cap_file: "Сверить файл с оригиналами проверенного архива", cap_profile: "Найти профиль", cap_nfc: "Проверка офлайн-данных NFC", cap_paff: "Аудит принадлежности P", cap_attest: "Закрепить хеш документа (отправляет транзакцию)", registry: "Реестр", edition: "Тираж" });
 
@@ -40,7 +40,7 @@
     add(text("profileFound"));
     add(profile.creatorId);
     add(text("profileWallet") + ": " + profile.wallet);
-    add(text("profileDate") + ": " + new Date(Number(profile.timestamp.toString()) * 1000).toLocaleString(getLocale()));
+    add(text("profileDate") + ": " + new Date(Number(profile.timestamp.toString()) * 1000).toLocaleString(getLocale(), { timeZoneName: "short" }));
     add(text("block") + ": " + profileState.record.blockNumber);
     add(text("profileDetail"));
   }
@@ -58,16 +58,16 @@
       const response = await fetch("backend/config/odp-0.7/ObjectDigitalPassport.json");
       if (!response.ok) throw new Error("ABI unavailable");
       const abi = await response.json();
-      let record;
+      let record, failure;
       for (const endpoint of ["https://polygon.drpc.org", "https://polygon-bor-rpc.publicnode.com"]) {
         try {
           const provider = new ethers.providers.JsonRpcProvider({url:endpoint,timeout:10000}, {name:"polygon",chainId:137});
           const client = await ODPV07Reader.open(provider, abi, ethers);
           record = await client.readProfileById(id);
           break;
-        } catch (_) {}
+        } catch (err) { failure = err; }
       }
-      if (!record) throw new Error("Profile unavailable");
+      if (!record) { profileState = {key: window.ODPV07VerifyView.lookupFailure(failure, 2) === "notFound" ? "profileNotFound" : "error"}; return; }
       profileState = {record};
     } catch (_) { profileState = {key:"error"}; }
     finally { profileBusy = false; profileField.disabled = false; profileForm.querySelector("button").disabled = false; renderProfile(); }
@@ -198,6 +198,7 @@
     scanStatus.textContent = scanMessage ? text(scanMessage) : "";
     renderProfile();
     renderAvailability();
+    renderCopy();
     if (photoUrl && (!state || state.photoUrl !== photoUrl)) { URL.revokeObjectURL(photoUrl); photoUrl = null; }
     if (!state || !state.bundleVerified) { fileOutcome = null; fileCheck.value = ""; }
     renderFileCheck();
@@ -212,7 +213,7 @@
     }
     if (state.kind === "bundleOffline") { append("p", text("localMatched")); append("p", text("chainUnconfirmed")); append("p", text("detail")); return; }
     if (state.kind !== "record") { append("p", text(state.kind)); return; }
-    const r = state.record, date = value => new Date(Number(value.toString()) * 1000).toLocaleString(getLocale());
+    const r = state.record, date = value => new Date(Number(value.toString()) * 1000).toLocaleString(getLocale(), { timeZoneName: "short" });
     const heading = document.createElement("h2"); heading.textContent = text("registered"); result.appendChild(heading);
     append("p", text("registry") + ": " + r.registry + " · " + r.chainId);
     append("p", r.classification.revoked ? text("revoked") : text("active"));
@@ -257,10 +258,13 @@
     append("p", text("detail"));
   }
   const copyButton = document.getElementById("copy-registry");
+  let copyKey = null, copyTimer;
+  const renderCopy = () => { document.getElementById("copy-status").textContent = copyKey ? text(copyKey) : ""; };
   copyButton.addEventListener("click", async () => {
-    const status = document.getElementById("copy-status");
-    try { await navigator.clipboard.writeText(document.getElementById("registry-address").textContent); status.textContent = text("copied"); setTimeout(() => { status.textContent = ""; }, 1500); }
-    catch (_) { status.textContent = text("copyFailed"); }
+    clearTimeout(copyTimer);
+    try { await navigator.clipboard.writeText(document.getElementById("registry-address").textContent); copyKey = "copied"; copyTimer = setTimeout(() => { copyKey = null; renderCopy(); }, 1500); }
+    catch (_) { copyKey = "copyFailed"; }
+    renderCopy();
   });
   fileCheck.addEventListener("change", async () => {
     const file = fileCheck.files && fileCheck.files[0];
@@ -285,7 +289,7 @@
     const id = scannedPassportId(field.value.trim());
     if (!id) { state = { kind: "invalid" }; render(); field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", "result"); field.focus(); return; }
     const unitValue = unit.value.trim();
-    if (unitValue && (!/^(0|[1-9][0-9]*)$/.test(unitValue) || Number(unitValue) > 1048575)) { state = { kind: "unitInvalid" }; render(); unit.setAttribute("aria-invalid", "true"); unit.setAttribute("aria-describedby", "result"); unit.focus(); return; }
+    if (unit.validity.badInput || unitValue && (!/^(0|[1-9][0-9]*)$/.test(unitValue) || Number(unitValue) > 1048575)) { state = { kind: "unitInvalid" }; render(); unit.setAttribute("aria-invalid", "true"); unit.setAttribute("aria-describedby", "result"); unit.focus(); return; }
     busy = true; submit.disabled = true; bundleFile.disabled = true; field.disabled = true; unit.disabled = true; state = { kind: "checking" }; render();
     try {
       if (!window.ethers || !window.ODPV07Reader) throw new Error("Reader unavailable");

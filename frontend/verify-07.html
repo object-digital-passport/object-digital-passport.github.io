@@ -40,7 +40,7 @@
     <p data-copy="intro">Enter a passport ID to read its registration. No wallet is needed.</p>
     <button class="btn btn-sec" id="scan-qr" type="button" data-copy="scan">Scan passport QR code</button>
     <p id="scan-status" role="status"></p>
-    <form id="lookup"><label for="passport-id" data-copy="label">Passport ID</label><input id="passport-id" name="id" type="text" autocomplete="off" spellcheck="false" required placeholder="ODP-2026-09-000000001"><label for="unit-index" data-copy="unitLabel">Unit index, if known (starts at 0)</label><input id="unit-index" name="unit" type="number" min="0" max="1048575" step="1" inputmode="numeric"><button class="btn" id="submit" type="submit" data-copy="button">Check registration</button></form>
+    <form id="lookup" novalidate><label for="passport-id" data-copy="label">Passport ID</label><input id="passport-id" name="id" type="text" autocomplete="off" spellcheck="false" required placeholder="ODP-2026-09-000000001"><label for="unit-index" data-copy="unitLabel">Unit index, if known (starts at 0)</label><input id="unit-index" name="unit" type="number" min="0" max="1048575" step="1" inputmode="numeric"><button class="btn" id="submit" type="submit" data-copy="button">Check registration</button></form>
     <div id="result" class="vresult" aria-live="polite"></div>
     <label for="bundle-file" data-copy="bundleLabel">Or select an .odpass file</label><input id="bundle-file" type="file" accept=".odpass,application/zip" aria-describedby="bundle-hint">
     <p class="fhint" id="bundle-hint" data-copy="scope">File integrity and possession of an edition item are not checked here yet.</p>
