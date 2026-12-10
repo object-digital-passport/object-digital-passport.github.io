@@ -30,7 +30,7 @@ test("unsupported actions are listed as unavailable, never offered", async ({ pa
 
 test("a revert is reported as not found with a legacy handoff, never as success", async ({ page }) => {
   await prepare(page);
-  await stubReader(page, "async()=>{const e=new Error('call revert');e.code='CALL_EXCEPTION';throw e;}");
+  await stubReader(page, "async()=>{const e=new Error('call revert');e.code='CALL_EXCEPTION';e.errorName='EC';e.errorArgs=[12];throw e;}");
   await page.goto("/verify-07.html");
   await page.getByLabel("Passport ID").fill(ID);
   await page.getByRole("button", { name: "Check registration" }).click();
@@ -38,6 +38,16 @@ test("a revert is reported as not found with a legacy handoff, never as success"
   await expect(page.getByText("No ODP 0.7 record with this ID")).toBeVisible();
   await expect(page.getByText("Registration found")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Open the ODP 0.6 verifier" }).first()).toHaveAttribute("href", "verify.html?id=" + ID);
+});
+
+test("an empty-result revert is an error, not not-found", async ({ page }) => {
+  await prepare(page);
+  await stubReader(page, "async()=>{const e=new Error('call revert exception');e.code='CALL_EXCEPTION';e.data='0x';throw e;}");
+  await page.goto("/verify-07.html");
+  await page.getByLabel("Passport ID").fill(ID);
+  await page.getByRole("button", { name: "Check registration" }).click();
+  await expect(page.locator("#result")).toHaveAttribute("data-state", "error");
+  await expect(page.locator("#result a")).toHaveCount(0);
 });
 
 test("a connection failure is an error without a legacy suggestion", async ({ page }) => {

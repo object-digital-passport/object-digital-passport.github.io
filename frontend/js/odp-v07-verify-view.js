@@ -33,9 +33,13 @@
     if (b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
     return null;
   }
-  /** A reverted read means the registry has no such record; anything else is a connection problem. */
+  const EC12 = "0x9d62d4fc" + "0".repeat(62) + "0c"; // ABI-encoded EC(12): the registry's "no such passport" error
+  /** Only the registry's own EC(12) revert is "not found"; undecodable or empty reverts stay errors. */
   function lookupFailure(err) {
-    return err && err.code === "CALL_EXCEPTION" ? "notFound" : "error";
+    if (!err || err.code !== "CALL_EXCEPTION") return "error";
+    if (err.errorName === "EC") return err.errorArgs && Number(err.errorArgs[0]) === 12 ? "notFound" : "error";
+    const data = [err.data, err.error && err.error.data, err.error && err.error.error && err.error.error.data].find(d => typeof d === "string");
+    return data && data.toLowerCase() === EC12 ? "notFound" : "error";
   }
   return Object.freeze({ declaredFiles, matchFileHash, uncheckedAnchors, imageType, lookupFailure });
 });

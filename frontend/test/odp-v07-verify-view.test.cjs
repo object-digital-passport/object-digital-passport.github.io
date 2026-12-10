@@ -30,8 +30,14 @@ test("only raster images are previewable", () => {
   assert.equal(view.imageType(new Uint8Array(0)), null);
 });
 
-test("a reverted read is not-found, a network failure is an error", () => {
-  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION" }), "notFound");
+test("only the registry's EC(12) revert is not-found; empty or other reverts stay errors", () => {
+  const ec12 = "0x9d62d4fc" + "0".repeat(62) + "0c";
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", errorName: "EC", errorArgs: [12] }), "notFound");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", data: ec12 }), "notFound");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", error: { data: ec12 } }), "notFound");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", errorName: "EC", errorArgs: [18] }), "error");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION", data: "0x" }), "error");
+  assert.equal(view.lookupFailure({ code: "CALL_EXCEPTION" }), "error");
   assert.equal(view.lookupFailure({ code: "NETWORK_ERROR" }), "error");
   assert.equal(view.lookupFailure(new Error("timeout")), "error");
 });
