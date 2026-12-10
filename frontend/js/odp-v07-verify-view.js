@@ -20,8 +20,9 @@
   /** A file matches only by exact SHA-256; the answer names which declared original it is. */
   function matchFileHash(passport, sha256Hex) {
     const want = "sha256:" + String(sha256Hex).replace(/^0x/, "").toLowerCase();
-    const hit = declaredFiles(passport).find(f => f.hash === want);
-    return hit ? hit.kind : null;
+    // Anchors may share a hash; report the strongest binding (registry image/file) first.
+    const kinds = declaredFiles(passport).filter(f => f.hash === want).map(f => f.kind);
+    return ["photo", "file", "preview", "extra"].find(k => kinds.includes(k)) || null;
   }
   /** Anchor types this page records but cannot check (NFC, C2PA, ...). Hash-bound files are checked elsewhere. */
   function uncheckedAnchors(passport) {
