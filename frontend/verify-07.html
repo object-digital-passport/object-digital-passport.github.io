@@ -7,10 +7,11 @@
   <meta name="color-scheme" content="dark">
   <title>ODP 0.7 — Verify</title>
 <script src="js/odp-i18n-boot.js?v=4"></script>
-<link rel="preload" as="script" href="js/odp-v07-verify.js?v=3">
+<link rel="preload" as="script" href="js/odp-v07-verify.js?v=4">
 
   <link rel="stylesheet" href="css/odp.css?v=20261122">
   <link rel="stylesheet" href="css/odp-home.css?v=20261123layout">
+  <link rel="stylesheet" href="css/odp-verify-07.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js" integrity="sha384-Htz1SE4Sl5aitpvFgr2j0sfsGUIuSXI6t8hEyrlQ93zflEF3a29bH2AvkUROUw7J" crossorigin="anonymous" defer></script>
   <script src="backend/js/odp-v07-reader.js" defer></script>
   <script src="backend/js/odp-v07-canonical.js" defer></script>
@@ -21,6 +22,7 @@
   <script src="backend/js/odp-v07-bundle.js" defer></script>
   <script src="backend/js/odp-v07-zip.js" defer></script>
   <script src="js/odp-v07-locator.js" defer></script>
+  <script src="js/odp-v07-verify-view.js" defer></script>
 </head>
 <body>
 <main class="page">
@@ -28,15 +30,26 @@
     <div class="header-left"><a href="index.html"><img class="home-logo" src="odp-logo.png" width="720" height="463" alt="ODP"></a><h1 data-copy="title">Verify a passport</h1><p class="sub" data-copy="subtitle">ODP 0.7 · Polygon</p></div>
     <div class="header-toolbar"><div class="odp-lang-wrap odp-workflow-language" hidden><select id="language" class="odp-lang-select" aria-label="Language"></select></div></div>
   </header>
-  <nav class="nav" aria-label="ODP"><a href="index.html" data-copy="home">Home</a><a href="verify.html" data-copy="legacy">Other verification tools</a></nav>
+  <nav class="nav" aria-label="ODP"><a href="index.html" data-copy="home">Home</a><a href="verify.html" id="legacy-link" data-copy="legacy">Legacy ODP 0.6 verifier (read-only)</a></nav>
+  <section class="generation" aria-labelledby="generation-title">
+    <h2 id="generation-title" data-copy="generationTitle">Verifying against</h2>
+    <dl id="generation"><dt data-copy="generationLabel">Generation</dt><dd>ODP 0.7 · odp-0.7-redesign-8-polygon-20260925</dd><dt data-copy="chainLabel">Network</dt><dd>Polygon (137)</dd><dt data-copy="registryLabel">Registry</dt><dd><code>0x3281492981dcd492cc2f7c17398134e1d3b5ca1f</code></dd></dl>
+    <p class="fhint" data-copy="generationNote">Fixed in this page. A passport is never matched to a generation by its ID.</p>
+  </section>
   <section class="card"><div class="card-body">
     <p data-copy="intro">Enter a passport ID to read its registration. No wallet is needed.</p>
     <button class="btn btn-sec" id="scan-qr" type="button" data-copy="scan">Scan passport QR code</button>
     <p id="scan-status" role="status"></p>
     <form id="lookup"><label for="passport-id" data-copy="label">Passport ID</label><input id="passport-id" name="id" type="text" autocomplete="off" spellcheck="false" required placeholder="ODP-2026-09-000000001"><label for="unit-index" data-copy="unitLabel">Unit index, if known (starts at 0)</label><input id="unit-index" name="unit" type="number" min="0" max="1048575" step="1" inputmode="numeric"><button class="btn" id="submit" type="submit" data-copy="button">Check registration</button></form>
-    <label for="bundle-file" data-copy="bundleLabel">Or select an .odpass file</label><input id="bundle-file" type="file" accept=".odpass,application/zip">
-    <p class="fhint" data-copy="scope">File integrity and possession of an edition item are not checked here yet.</p>
-    <div id="result" aria-live="polite"></div>
+    <label for="bundle-file" data-copy="bundleLabel">Or select an .odpass file</label><input id="bundle-file" type="file" accept=".odpass,application/zip" aria-describedby="bundle-hint">
+    <p class="fhint" id="bundle-hint" data-copy="scope">File integrity and possession of an edition item are not checked here yet.</p>
+    <div id="result" class="vresult" aria-live="polite"></div>
+    <div id="file-check" class="filecheck">
+      <h2 data-copy="fileCheckTitle">Check a file against this passport</h2>
+      <p class="fhint" id="file-check-hint" data-copy="fileCheckHint">Select an original (photo or digital file). It is hashed in your browser and compared with the hashes in the verified archive. Nothing is uploaded.</p>
+      <label for="check-file" data-copy="fileCheckLabel">File to compare</label><input id="check-file" type="file" aria-describedby="file-check-hint" disabled>
+      <div id="file-check-result" class="vresult" aria-live="polite"></div>
+    </div>
   </div></section>
   <section class="card"><div class="card-body">
     <h2 data-copy="profileTitle">Verify a profile</h2>
@@ -47,12 +60,21 @@
     </form>
     <div id="profile-result" aria-live="polite"></div>
   </div></section>
+  <section class="card"><div class="card-body">
+    <h2 data-copy="availabilityTitle">What this page can and cannot do</h2>
+    <ul class="availability" id="availability"></ul>
+  </div></section>
+  <section class="card legacy-panel" aria-labelledby="legacy-title"><div class="card-body">
+    <h2 id="legacy-title" data-copy="legacyTitle">Records from ODP 0.6</h2>
+    <p data-copy="legacyBody">ODP 0.6 is a separate registry. It is never read here and is never upgraded to 0.7. The legacy verifier is read-only for existing 0.6 records.</p>
+    <a class="btn btn-sec" id="legacy-open" href="verify.html" data-copy="legacyOpen">Open the ODP 0.6 verifier</a>
+  </div></section>
 </main>
 <dialog id="qr-dialog" aria-labelledby="qr-title">
   <h2 id="qr-title" data-copy="scan">Scan passport QR code</h2>
   <video id="qr-video" muted playsinline></video>
   <form method="dialog"><button class="btn btn-sec" autofocus data-copy="closeScan">Close camera</button></form>
 </dialog>
-<script src="js/odp-v07-verify.js?v=3"></script>
+<script src="js/odp-v07-verify.js?v=4"></script>
 </body>
 </html>
