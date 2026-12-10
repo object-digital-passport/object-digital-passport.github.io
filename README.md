@@ -10,7 +10,7 @@ The example web interface for **[Object Digital Passport](https://github.com/obj
 
 ## How do I check a passport?
 
-Open [`verify-07.html`](https://object-digital-passport.github.io/verify-07.html). No wallet is needed. Enter a passport ID or `odp://` locator to read its v0.7 registration and withdrawal status on Polygon. Supply an `.odpass` archive to compare its files with the registered commitments. A match means the files match the registry record. It does not show that the object is authentic or who the issuer is; that needs separate evidence.
+Open [`verify-07.html`](https://object-digital-passport.github.io/verify-07.html). No wallet is needed. Enter a passport ID or `odp://` locator to read its v0.7 registration and withdrawal status on Polygon. Supply an `.odpass` archive to check it locally: its files are compared with the archive's own manifest. If the registry cannot be read, the result stays unconfirmed. Only when the verifier explicitly confirms registration do the passport content and mint receipt match the registry. Even then, it does not show that the object is authentic or who the issuer is; that needs separate evidence.
 
 Not implemented for v0.7 on this site: NFC payload checks, P-affiliation audit and document attestation. Coverage of SPEC §11 is incomplete, so read the registry result as observed checks, not as a conformance verdict.
 
