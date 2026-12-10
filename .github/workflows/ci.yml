@@ -67,6 +67,10 @@ jobs:
         run: node --test backend/test/odp-v07-reader.test.cjs
       - name: Public passport link parsing
         run: node --test frontend/test/odp-v07-locator.test.cjs
+      - name: Verify page helpers, against the normative vectors
+        run: node --test frontend/test/odp-v07-verify-view.test.cjs
+      - name: Pinned generation equals the approved directory entry
+        run: node --test backend/test/odp-v07-generation-pin.test.cjs
       - name: 0.7 mint operation preparation
         run: node --test backend/test/odp-v07-mint.test.cjs
       - name: 0.7 immutable issuance job

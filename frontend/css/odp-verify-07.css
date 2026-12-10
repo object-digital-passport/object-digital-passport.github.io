@@ -1,0 +1,52 @@
+/* verify-07: generation banner, result states, availability list. Builds on odp-home.css tokens. */
+.generation { margin: 0 0 20px; padding: 16px 20px; border: 1px solid var(--border2); background: var(--bg3); }
+.generation h2 { margin: 0 0 8px; font-size: .8125rem; font-weight: 500; color: var(--text3); }
+.generation dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; font-size: .875rem; }
+.generation dt { color: var(--text3); }
+.generation dd { margin: 0; overflow-wrap: anywhere; }
+.generation .fhint { margin: 10px 0 0; }
+.odp-home .card h2 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; }
+.odp-home .card form { display: grid; gap: 8px; margin: 16px 0; }
+.odp-home .card label { color: var(--text2); font-size: .875rem; }
+.odp-home .card input:not([type="file"]) { min-height: 44px; }
+.odp-home .card input[aria-invalid="true"] { border-color: #e0a0a0; }
+.odp-home .card :focus-visible, .odp-home .nav a:focus-visible, .odp-home .legacy-panel a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.vresult { margin-top: 16px; }
+.vresult:empty { display: none; }
+.vresult[data-state] { padding: 16px 20px; border: 1px solid var(--border2); border-inline-start-width: 6px; background: var(--bg4); }
+.vresult[data-state=""] { display: none; }
+.vresult[data-state="ok"] { border-color: #7fbf7f; }
+.vresult[data-state="revoked"], .vresult[data-state="error"] { border-color: #e0a0a0; }
+.vresult[data-state="blocked"] { border-color: #6e6e6e; }
+.vresult[data-state="notfound"], .vresult[data-state="unverified"] { border-color: #d9b44a; }
+.vresult[data-state="loading"] { border-color: #bcbcbc; border-style: dashed; }
+.vresult p { margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }
+.vresult h2 { margin: 0 0 8px; }
+.vresult a { color: #fff; }
+.vcard { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border2); }
+.vcard h3 { margin: 0 0 12px; font-size: 1rem; font-weight: 500; }
+.vcard img { display: block; max-width: 100%; height: auto; margin: 0 0 12px; border: 1px solid var(--border2); }
+.filecheck { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border2); }
+.filecheck h2 { font-size: 1.0625rem; }
+.availability { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--border2); border: 1px solid var(--border2); }
+.availability li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--bg3); font-size: .875rem; }
+.availability strong { flex: none; font-weight: 500; text-align: end; }
+.availability li[data-kind="no"] strong { color: #e0a0a0; }
+.availability li[data-kind="after"] strong { color: #d9b44a; }
+.availability li[data-kind="ok"] strong { color: #7fbf7f; }
+.legacy-panel { border-style: dashed !important; }
+@media (max-width: 520px) {
+  .generation dl { grid-template-columns: 1fr; gap: 0; }
+  .generation dd { margin-bottom: 8px; }
+  .availability li { flex-direction: column; gap: 4px; }
+  .availability strong { text-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .odp-home .card { animation: none; } }
+.generation code { font-size: .8125rem; overflow-wrap: anywhere; }
+.btn-copy { margin-inline-start: 8px; padding: 4px 10px; min-height: 32px; color: #fff; background: transparent; border: 1px solid #777; font: inherit; font-size: .75rem; cursor: pointer; }
+.btn-copy:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.filecheck input[type="file"]:disabled { opacity: .45; cursor: not-allowed; }
+.filecheck input[type="file"]:disabled::file-selector-button { cursor: not-allowed; border-style: dashed; }
+.filecheck label { display: block; }
+#result + label { display: block; margin-top: 20px; }
+@media (max-width: 520px) { .generation code { font-size: .6875rem; } .btn-copy { display: block; margin: 8px 0 0; } }
