@@ -42,3 +42,11 @@
   .availability strong { text-align: start; }
 }
 @media (prefers-reduced-motion: reduce) { .odp-home .card { animation: none; } }
+.generation code { font-size: .8125rem; overflow-wrap: anywhere; }
+.btn-copy { margin-inline-start: 8px; padding: 4px 10px; min-height: 32px; color: #fff; background: transparent; border: 1px solid #777; font: inherit; font-size: .75rem; cursor: pointer; }
+.btn-copy:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.filecheck input[type="file"]:disabled { opacity: .45; cursor: not-allowed; }
+.filecheck input[type="file"]:disabled::file-selector-button { cursor: not-allowed; border-style: dashed; }
+.filecheck label { display: block; }
+#result + label { display: block; margin-top: 20px; }
+@media (max-width: 520px) { .generation code { font-size: .6875rem; } .btn-copy { display: block; margin: 8px 0 0; } }

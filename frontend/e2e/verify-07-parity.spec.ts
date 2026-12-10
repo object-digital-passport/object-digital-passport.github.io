@@ -136,3 +136,15 @@ test("verify page is usable by keyboard and in Russian", async ({ page }) => {
   await page.keyboard.type(ID); await page.keyboard.press("Enter");
   await expect(page.locator("#result")).toHaveAttribute("data-state", /error|loading/);
 });
+
+test("the result sits right under the lookup form and the registry address can be copied in full", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await offline(page); await page.addInitScript(() => localStorage.setItem("odp_locale", "en"));
+  await page.goto("/verify-07.html");
+  const order = await page.evaluate(() => { const r = document.getElementById("result")!, f = document.getElementById("lookup")!, b = document.getElementById("bundle-file")!; return [f.compareDocumentPosition(r) & 4, r.compareDocumentPosition(b) & 4]; });
+  expect(order).toEqual([4, 4]);
+  await expect(page.locator("#registry-address")).toHaveText(generation.registry);
+  await page.getByRole("button", { name: "Copy" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  await expect(page.getByLabel(/File to compare/)).toBeDisabled();
+});
