@@ -120,6 +120,11 @@ test("a verified digital archive shows its card and compares files by exact hash
   await expect(page.locator("#file-check-result")).toHaveText("This file does not match any original declared in the passport.");
   await page.waitForTimeout(1000);
   await expect(page.locator("#file-check-result")).toHaveText("This file does not match any original declared in the passport.");
+  // Loading another archive invalidates the verified one and clears the picker.
+  await page.getByLabel("Or select an .odpass file").setInputFiles({ name: "broken.odpass", mimeType: "application/zip", buffer: Buffer.from("not a zip") });
+  await expect(page.getByText(/This file could not be checked/)).toBeVisible();
+  await expect(input).toBeDisabled();
+  await expect(input).toHaveValue("");
 });
 
 test("verify page is usable by keyboard and in Russian", async ({ page }) => {

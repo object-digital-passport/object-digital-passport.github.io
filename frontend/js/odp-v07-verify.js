@@ -199,7 +199,7 @@
     renderProfile();
     renderAvailability();
     if (photoUrl && (!state || state.photoUrl !== photoUrl)) { URL.revokeObjectURL(photoUrl); photoUrl = null; }
-    if (!state || !state.bundleVerified) fileOutcome = null;
+    if (!state || !state.bundleVerified) { fileOutcome = null; fileCheck.value = ""; }
     renderFileCheck();
     result.replaceChildren();
     result.dataset.state = !state ? "" : state.kind === "record" ? (state.record.classification.revoked ? "revoked" : "ok") : ({ checking: "loading", bundleChecking: "loading", bundleOffline: "unverified", notFound: "notfound" })[state.kind] || "error";
