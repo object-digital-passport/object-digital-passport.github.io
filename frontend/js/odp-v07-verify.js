@@ -289,7 +289,7 @@
     const id = scannedPassportId(field.value.trim());
     if (!id) { state = { kind: "invalid" }; render(); field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", "result"); field.focus(); return; }
     const unitValue = unit.value.trim();
-    if (unitValue && (!/^(0|[1-9][0-9]*)$/.test(unitValue) || Number(unitValue) > 1048575)) { state = { kind: "unitInvalid" }; render(); unit.setAttribute("aria-invalid", "true"); unit.setAttribute("aria-describedby", "result"); unit.focus(); return; }
+    if (unit.validity.badInput || unitValue && (!/^(0|[1-9][0-9]*)$/.test(unitValue) || Number(unitValue) > 1048575)) { state = { kind: "unitInvalid" }; render(); unit.setAttribute("aria-invalid", "true"); unit.setAttribute("aria-describedby", "result"); unit.focus(); return; }
     busy = true; submit.disabled = true; bundleFile.disabled = true; field.disabled = true; unit.disabled = true; state = { kind: "checking" }; render();
     try {
       if (!window.ethers || !window.ODPV07Reader) throw new Error("Reader unavailable");
