@@ -26,6 +26,7 @@ history is in the [specification repository](https://github.com/object-digital-p
 
 ### Added
 
+- **0.7 verifier parity.** `verify-07.html` states the pinned generation, network and registry; separates legacy ODP 0.6 and hands off records the 0.7 registry does not have; accepts pasted links; shows the card, preview photo, anchors hash and unverified anchors of a registry-verified `.odpass`; compares a file with its originals by exact SHA-256; and lists NFC payload checks, P-affiliation audit and document attestation as unavailable in 0.7. Covered by new unit and Playwright tests against the normative vectors.
 - **CI, for the first time.** The Playwright smoke test has been in this tree since v0.4.1 and no workflow had ever run it. A markdown link check and the read-layer unit tests run beside it.
 - Known-answer vectors under `backend/test/vectors/`, copied from the specification, so this implementation can prove it agrees with the deployed contract without reading the contract's source.
 - Redirect stubs at `/demo/*` so every address the monorepo served keeps resolving, query string intact — that is what carries `?id=ODP-…` on a scanned link.
