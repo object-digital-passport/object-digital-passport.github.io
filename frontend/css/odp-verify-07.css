@@ -17,6 +17,7 @@
 .vresult[data-state=""] { display: none; }
 .vresult[data-state="ok"] { border-color: #7fbf7f; }
 .vresult[data-state="revoked"], .vresult[data-state="error"] { border-color: #e0a0a0; }
+.vresult[data-state="blocked"] { border-color: #6e6e6e; }
 .vresult[data-state="notfound"], .vresult[data-state="unverified"] { border-color: #d9b44a; }
 .vresult[data-state="loading"] { border-color: #bcbcbc; border-style: dashed; }
 .vresult p { margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }

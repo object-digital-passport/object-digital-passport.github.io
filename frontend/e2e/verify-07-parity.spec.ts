@@ -25,6 +25,7 @@ test("unsupported actions are listed as unavailable, never offered", async ({ pa
     await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText("Not available in 0.7");
   await expect(page.getByRole("listitem").filter({ hasText: "Compare a file" })).toContainText("After an archive is verified");
   await expect(page.getByLabel("File to compare")).toBeDisabled();
+  await expect(page.locator("#file-check-result")).toBeVisible();
   await expect(page.locator("#file-check-result")).toContainText("Not available yet");
 });
 
@@ -112,6 +113,13 @@ test("a verified digital archive shows its card and compares files by exact hash
   await input.setInputFiles({ name: "other.bin", mimeType: "application/octet-stream", buffer: Buffer.from("synthetic digital originaL") });
   await expect(page.locator("#file-check-result")).toHaveText("This file does not match any original declared in the passport.");
   await expect(page.locator("#file-check-result")).toHaveAttribute("data-state", "error");
+  // A slow earlier file must not overwrite the verdict of the file selected after it.
+  await page.evaluate(() => { const real = crypto.subtle.digest.bind(crypto.subtle); let first = true; crypto.subtle.digest = async (...args: any[]) => { const slow = first; first = false; if (slow) await new Promise(r => setTimeout(r, 700)); return (real as any)(...args); }; });
+  await input.setInputFiles({ name: "slow-match.bin", mimeType: "application/octet-stream", buffer: bytes });
+  await input.setInputFiles({ name: "fast-miss.bin", mimeType: "application/octet-stream", buffer: Buffer.from("different") });
+  await expect(page.locator("#file-check-result")).toHaveText("This file does not match any original declared in the passport.");
+  await page.waitForTimeout(1000);
+  await expect(page.locator("#file-check-result")).toHaveText("This file does not match any original declared in the passport.");
 });
 
 test("verify page is usable by keyboard and in Russian", async ({ page }) => {
