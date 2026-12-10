@@ -7,8 +7,11 @@
   /** Hashes a passport declares for original files: primary/preview photos and the digital original. */
   function declaredFiles(passport) {
     const out = [];
+    const photos = (passport.anchors || []).filter(a => a.type === "photo" && !(a.data && a.data.role === "preview"));
+    // Same choice as preparePassport(): the explicit primary, else the first photo.
+    const primary = photos.find(a => a.data && a.data.role === "primary") || photos[0];
     for (const a of passport.anchors || []) {
-      if (a.type === "photo") out.push({ kind: a.data && a.data.role === "preview" ? "preview" : "photo", hash: a.hash });
+      if (a.type === "photo") out.push({ kind: a.data && a.data.role === "preview" ? "preview" : a === primary ? "photo" : "extra", hash: a.hash });
       if (a.type === "file_hash") out.push({ kind: "file", hash: a.hash });
     }
     if (passport.digital && passport.digital.fileHash && !out.some(f => f.kind === "file" && f.hash === passport.digital.fileHash)) out.push({ kind: "file", hash: passport.digital.fileHash });

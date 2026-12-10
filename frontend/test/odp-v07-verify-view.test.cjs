@@ -18,6 +18,13 @@ test("photo and preview hashes of the physical-preview vector are told apart", (
   assert.equal(view.matchFileHash(p, preview.hash.slice(7)), "preview");
 });
 
+test("an additional photo is not reported as the primary photo", () => {
+  const p = structuredClone(vec("physical-preview")), extra = "sha256:" + "ab".repeat(32);
+  p.anchors.splice(1, 0, { type: "photo", hash: extra });
+  assert.equal(view.matchFileHash(p, extra.slice(7)), "extra");
+  assert.equal(view.matchFileHash(p, p.anchors[0].hash.slice(7)), "photo");
+});
+
 test("anchors the page cannot check are reported, hash-bound files are not", () => {
   assert.deepEqual(view.uncheckedAnchors(vec("physical-preview")), ["dimensions", "materials", "distinguishing_features", "marks", "nfc"]);
   assert.deepEqual(view.uncheckedAnchors(vec("digital")), ["perceptual_hash", "c2pa"]);
