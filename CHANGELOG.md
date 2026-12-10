@@ -16,6 +16,7 @@ history is in the [specification repository](https://github.com/object-digital-p
 
 ### Changed
 
+- **Verifier QA fixes (0.7 page).** The legacy 0.6 verifier now says it searched only the ODP 0.6 registry (neutral card instead of a red "not registered") and links back to the 0.7 page with the ID; a profile that does not exist is its own not-found state, not a network error; language options are named by their visible text; text-field borders reach 3:1 contrast; an out-of-range unit index shows the page's message; the "Copied" status follows a language change; dates name their time zone; the file-check label has spacing. The WebKit QR test patched the camera on the wrong object (WebKit drops an instance-level override); it now patches `MediaDevices.prototype`.
 - Split out of the protocol repository, with all 158 commits of site history preserved. Published at <https://object-digital-passport.github.io/> instead of two path segments deep, which makes the address independent of what any repository is called.
 - `ODP_LIVE_BASE`, the single constant every generated verify link derives from, points at the new origin.
 - The monorepo landing page is gone — the frontend has its own index, and the specification is published from its own repository now.

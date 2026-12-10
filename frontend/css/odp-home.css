@@ -75,7 +75,7 @@ html.odp-home[data-theme="blue"] {
 .odp-home label { letter-spacing: 0; text-transform: none; }
 .odp-home input:not([type="checkbox"]):not([type="file"]),
 .odp-home select:not(.odp-lang-select),
-.odp-home textarea { background: #0d0d0d; border-color: #565656; color: #fff; border-radius: 0; }
+.odp-home textarea { background: #0d0d0d; border-color: #767676; color: #fff; border-radius: 0; }
 .odp-home input:focus-visible, .odp-home select:focus-visible, .odp-home textarea:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .odp-home input[type="file"]::file-selector-button { padding: 10px 14px; margin-right: 10px; color: #fff; background: transparent; border: 1px solid #777; font: inherit; cursor: pointer; }
 .odp-home a:focus-visible, .odp-home button:focus-visible { outline: 3px solid #e0a03c; outline-offset: 3px; }

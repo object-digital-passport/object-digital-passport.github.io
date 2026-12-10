@@ -1594,6 +1594,13 @@ function setLoading(el, msg) {
 
 // ── Render ────────────────────────────────────────────────────────────────────
 
+/** The legacy page reads only the ODP 0.6 registry; give an ODP 0.7 passport a way back (ID shape validated, never echoed raw). */
+function v07BackLink(humanId) {
+  const m = /^ODP-\d{4}-(?:0[1-9]|1[0-2])-\d{9}$/i.exec(String(humanId || ""));
+  const href = "verify-07.html" + (m ? "?" + new URLSearchParams({ id: m[0].toUpperCase() }) : "");
+  return `<p style="font-size:13px;margin-top:12px"><a href="${escAttr(href)}">${esc(t("verify.result.notRegisteredV07Link"))}</a></p>`;
+}
+
 function renderInvalid(humanId) {
   const reg = NET && NET.contract ? String(NET.contract) : "";
   const gen =
@@ -1605,8 +1612,8 @@ function renderInvalid(humanId) {
     : "";
   document.getElementById("result").innerHTML = `
     <div class="card">
-      <div class="status-bar invalid">
-        <div class="status-icon">✕</div>
+      <div class="status-bar unverif">
+        <div class="status-icon">?</div>
         <div class="status-text">
           <div class="status-label">${esc(t("verify.result.notRegisteredLabel"))}</div>
           <div class="status-desc">${esc(t("verify.result.notRegisteredDesc").replace("{id}", humanId))}</div>
@@ -1616,6 +1623,7 @@ function renderInvalid(humanId) {
         <p style="font-size:13px;color:var(--text2)">
           ${esc(t("verify.result.notRegisteredBody"))}
         </p>
+        ${v07BackLink(humanId)}
         ${techHint}
       </div>
     </div>`;
@@ -1627,8 +1635,8 @@ function renderInvalidWithLocalPassport(humanId, passportObj, bundleFileName) {
   const hint = t("verify.odpQuick.unregisteredHint").replace("{name}", String(bundleFileName || "bundle"));
   document.getElementById("result").innerHTML = `
     <div class="card">
-      <div class="status-bar invalid">
-        <div class="status-icon">✕</div>
+      <div class="status-bar unverif">
+        <div class="status-icon">?</div>
         <div class="status-text">
           <div class="status-label">${esc(t("verify.result.notRegisteredLabel"))}</div>
           <div class="status-desc">${esc(t("verify.result.notRegisteredDesc").replace("{id}", humanId))}</div>
@@ -1638,6 +1646,7 @@ function renderInvalidWithLocalPassport(humanId, passportObj, bundleFileName) {
         <p style="font-size:13px;color:var(--text2)">
           ${esc(t("verify.result.notRegisteredBody"))}
         </p>
+        ${v07BackLink(humanId)}
         <p class="fhint" style="font-size:12px;margin:12px 0 0;line-height:1.55">${esc(hint)}</p>
         ${preview}
       </div>

@@ -62,7 +62,6 @@
       option.value = entry.code;
       option.textContent = entry.emoji + " " + entry.abbr;
       option.title = entry.label;
-      option.setAttribute("aria-label", entry.label);
       option.lang = entry.code;
       select.appendChild(option);
     });
