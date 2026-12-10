@@ -50,3 +50,4 @@
 .filecheck label { display: block; }
 #result + label { display: block; margin-top: 20px; }
 @media (max-width: 520px) { .generation code { font-size: .6875rem; } .btn-copy { display: block; margin: 8px 0 0; } }
+.filecheck label { margin-top: 12px; }

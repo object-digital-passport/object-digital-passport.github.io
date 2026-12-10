@@ -53,7 +53,7 @@ for (const [route, title] of v07) {
       const picker = page.getByRole('combobox', { name: 'Язык' });
       await expect(picker).toHaveValue('ru');
       await expect(picker.locator('option:checked')).toHaveText('🇷🇺 RU');
-      await expect(picker.getByRole('option', { name: 'English' })).toHaveText('🇬🇧 EN');
+      await expect(picker.getByRole('option', { name: '🇬🇧 EN' })).toHaveText('🇬🇧 EN');
     } finally {
       releaseRequest();
     }

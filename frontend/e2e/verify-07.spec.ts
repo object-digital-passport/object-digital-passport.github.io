@@ -131,7 +131,9 @@ test("scanning an iPhone passport QR checks registration and stops the camera", 
       ethers: { providers: { JsonRpcProvider: class {} } },
       jsQR: () => ({ data: "odp://ODP-2026-09-000000027" }),
     });
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+    // Patch the prototype: in WebKit an override on the navigator.mediaDevices instance is lost after the click, and the real (denied) camera is used.
+    Object.defineProperty(MediaDevices.prototype, "getUserMedia", {
+      configurable: true,
       value: async () => {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d")!;
