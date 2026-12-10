@@ -145,6 +145,9 @@ test("the result sits right under the lookup form and the registry address can b
   expect(order).toEqual([4, 4]);
   await expect(page.locator("#registry-address")).toHaveText(generation.registry);
   await page.getByRole("button", { name: "Copy" }).click();
-  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  await expect(page.locator("#copy-status")).toHaveText("Copied");
+  await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("blocked")) }, configurable: true }); });
+  await page.getByRole("button", { name: "Copy" }).click();
+  await expect(page.locator("#copy-status")).toContainText("Not copied");
   await expect(page.getByLabel(/File to compare/)).toBeDisabled();
 });
