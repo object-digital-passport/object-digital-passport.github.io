@@ -32,7 +32,7 @@ async function setup(page: Page, { who = WALLET } = {}) {
       if (method === 'eth_chainId') return '0x89';
       if (method === 'eth_getCode') return '0x';
       if (method === 'eth_estimateGas') return '0x10000';
-      if (method === 'eth_sendTransaction') { w.sent.push(params[0]); return hash; }
+      if (method === 'eth_sendTransaction') { if (w.hold) await w.hold; w.sent.push(params[0]); return hash; }
       throw new Error('unexpected request ' + method);
     } });
   }, { who, hash: HASH });
@@ -177,4 +177,22 @@ test('a failed next page keeps the rows already shown and a retry resumes at the
   await expect(page.locator('#listResult li')).toHaveCount(30);
   await expect(page.locator('#copyNote')).toBeEmpty();
   await expect(page.getByRole('button', { name: 'Show more' })).toBeHidden();
+});
+
+test('the passport field is locked while a request is in flight, so the outcome stays with that passport', async ({ page }) => {
+  await setup(page);
+  await page.goto('/passports-07.html');
+  await page.evaluate(() => { const w = window as any; w.hold = new Promise(r => { w.release = r; }); });
+  await page.locator('#passportId').fill(id(1));
+  await page.getByRole('button', { name: 'Show links' }).click();
+  await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
+  await page.locator('#dataUrl').fill('https://new.example.net/p.json');
+  await page.getByRole('button', { name: 'Review' }).click();
+  await page.getByLabel('I understand that this public record is written to the registry.').check();
+  await page.getByRole('button', { name: 'Confirm in wallet' }).click();
+  await expect(page.locator('#passportId')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Show links' })).toBeDisabled();
+  await page.evaluate(() => (window as any).release());
+  await expect(page.locator('#status')).toContainText('Request submitted');
+  await expect(page.locator('#passportId')).toBeEnabled();
 });

@@ -58,6 +58,8 @@
     $('editor').hidden = !mayEdit();
     $('editor').querySelectorAll('button').forEach(b => { b.disabled = busy; });
     $('forget').hidden = !stuck;
+    // The passport under edit cannot change while a request is in flight.
+    $('passportId').disabled = busy; $('locForm').querySelector('button').disabled = busy;
     $('more').hidden = !(listing && listing.passports.length < listing.total); $('more').disabled = busy;
   };
   const status = (key, value = '') => { statusKey = key; statusValue = value; render(); };
@@ -185,10 +187,12 @@
     event.preventDefault();
     if (busy || !mayEdit() || !reviewed || !$('confirm').checked) return;
     if (!ODPV07Wallet.supportsWrites()) { status('locksUnavailable'); return; }
+    // Capture the submitted context: recovery must stay tied to this passport and wallet, whatever the page shows later.
+    const submitted = { passportId: loaded.passportId, wallet: current.wallet, eth: current.eth };
     busy = true; status('connecting');
     try {
-      const result = await P.send({ ...reviewed, passportId: loaded.passportId, wallet: current.wallet, ethereum: current.eth, client: current.client, abi: current.abi, ethers, storage: localStorage, locks: navigator.locks });
-      stuck = result.state === 'unresolved' ? { passportId: loaded.passportId, entry: result.entry } : null;
+      const result = await P.send({ ...reviewed, passportId: submitted.passportId, wallet: submitted.wallet, ethereum: submitted.eth, client: current.client, abi: current.abi, ethers, storage: localStorage, locks: navigator.locks });
+      stuck = result.state === 'unresolved' && current && current.eth === submitted.eth ? { passportId: submitted.passportId, entry: result.entry } : null;
       status(result.state, result.state === 'submitted' ? result.hash : '');
     } catch (_) { status('error'); }
     finally { busy = false; closeReview(); render(); }
