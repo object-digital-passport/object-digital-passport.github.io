@@ -13,16 +13,25 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@walletconnect/ethereum-provider": "^2.26.0"
+    "@walletconnect/ethereum-provider": "^2.26.1"
   },
   "devDependencies": {
     "ajv": "8.20.0",
     "esbuild": "^0.28.0",
-    "ethers": "5.7.2",
+    "ethers": "5.8.0",
     "fake-indexeddb": "6.2.8"
   },
   "overrides": {
     "axios": "^1.21.1",
-    "follow-redirects": "^1.16.3"
+    "follow-redirects": "^1.16.3",
+    "viem": {
+      "ws": "8.23.2"
+    },
+    "@ethersproject/providers": {
+      "ws": "8.23.2"
+    },
+    "@solana/rpc-subscriptions-channel-websocket": {
+      "ws": "8.23.2"
+    }
   }
 }
