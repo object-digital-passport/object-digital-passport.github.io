@@ -132,3 +132,37 @@ html.odp-home[data-theme="blue"] {
   .odp-home .page:has(> .nav) .nav { flex-wrap: wrap; }
   .odp-home .page:has(> .nav) .nav a { flex: 1 1 42%; }
 }
+
+/* Visual polish: soft corners, symmetric header inset, one spacing rhythm. Appearance only. */
+.odp-home { --odp-r: 14px; --odp-r-sm: 10px; }
+.odp-home .page > .header-row, .odp-home .page:has(> .nav) .header-row { padding: 16px 24px; margin-bottom: 16px; background: #141414; border: 1px solid #262626; border-radius: var(--odp-r); }
+.odp-home .page:has(> .nav) .nav { margin-bottom: 16px; }
+.odp-home .nav a, .odp-home .page:has(> .nav) .nav a { border-radius: var(--odp-r-sm); background: #141414; }
+.odp-home .card { border-radius: var(--odp-r); border-color: #3a3a3a; }
+.odp-home .card-body { padding: 28px 32px; }
+.odp-home .btn { border-radius: var(--odp-r-sm); }
+.odp-home input:not([type="checkbox"]):not([type="file"]),
+.odp-home select:not(.odp-lang-select),
+.odp-home textarea,
+.odp-home #draft fieldset,
+.odp-home #qr-dialog,
+.odp-home .generation,
+.odp-home .vresult[data-state],
+.odp-home .availability { border-radius: var(--odp-r-sm); }
+.odp-home .availability li:first-child { border-radius: var(--odp-r-sm) var(--odp-r-sm) 0 0; }
+.odp-home .availability li:last-child { border-radius: 0 0 var(--odp-r-sm) var(--odp-r-sm); }
+.odp-home .generation { margin-bottom: 16px; }
+.odp-home .home-actions { gap: 12px; background: none; border: 0; }
+.odp-home .home-action { border: 1px solid #3a3a3a; border-radius: var(--odp-r); }
+.odp-home .home-action-primary { border-color: #fff; }
+.odp-home .page { padding-top: max(20px, env(safe-area-inset-top, 0px)); }
+@media (max-width: 520px) {
+  .odp-home .page { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  .odp-home .nav, .odp-home .page:has(> .nav) .nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 8px; }
+  .odp-home .page > .header-row, .odp-home .page:has(> .nav) .header-row { padding: 12px 16px; }
+  /* narrow screens: heading may wrap mid-word and the toolbar drops to its own row instead of overlapping */
+  .odp-home .page:has(> .nav) .header-row { flex-wrap: wrap; }
+  .odp-home .page:has(> .nav) .header-left { flex: 1 1 11rem; }
+  .odp-home .page:has(> .nav) .header-row h1 { overflow-wrap: anywhere; }
+  .odp-home .card-body { padding: 22px 20px; }
+}
