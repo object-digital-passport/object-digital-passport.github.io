@@ -14,6 +14,14 @@ history is in the [specification repository](https://github.com/object-digital-p
 
 ## [Unreleased]
 
+### Removed
+
+- **The ODP 0.6 site.** `verify.html`, `creator.html`, `passport.html`, the 0.6 registry client (`odp-contract.js`, `odp-passport-v03-ops.js`), the profile ID-card and date helpers, their translations, the legacy trust-disclosure page and `registry-config.json` are gone, as are the legacy links on the 0.7 verifier. The 0.7 pages cover verification, profile registration, issuing and passport actions. ODP 0.6 records can no longer be checked on this site; the 0.6 registry itself is unchanged on chain. `verify.html`, `creator.html` and `passport.html` remain as redirects to `verify-07.html`, `profile-07.html` and `issue-07.html`.
+
+### Added
+
+- **`document-07.html`.** Wallet document anchor for the pinned 0.7 deployment (SPEC section 11): hash a file in the browser and record its SHA-256 from a registered externally owned wallet, or check which wallets recorded it. Replaces the 0.6 "document attestation" tools.
+
 ### Changed
 
 - **Verifier QA fixes (0.7 page).** The legacy 0.6 verifier now says it searched only the ODP 0.6 registry (neutral card instead of a red "not registered") and links back to the 0.7 page with the ID; a profile that does not exist is its own not-found state, not a network error; language options are named by their visible text; text-field borders reach 3:1 contrast; an out-of-range unit index shows the page's message; the "Copied" status follows a language change; dates name their time zone; the file-check label has spacing. The WebKit QR test patched the camera on the wrong object (WebKit drops an instance-level override); it now patches `MediaDevices.prototype`.

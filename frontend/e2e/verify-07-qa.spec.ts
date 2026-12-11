@@ -91,26 +91,3 @@ test("D8: the file-check label is separated from the hint above", async ({ page 
   expect(gap).toBeGreaterThanOrEqual(8);
 });
 
-for (const [locale, needle, label] of [["en", /Only the ODP 0\.6 registry was searched/, "Check this ID as an ODP 0.7 passport"], ["ru", /Искали только в реестре ODP 0\.6/, "Проверить этот ID как паспорт ODP 0.7"]] as const)
-  test(`D1: the legacy not-found card names the ODP 0.6 registry and links back (${locale})`, async ({ page }) => {
-    await offline(page); await page.addInitScript(l => localStorage.setItem("odp_locale", l), locale);
-    await page.goto("/verify.html");
-    await page.evaluate(() => sessionStorage.setItem("odp_site_trust_disclosure_ok", "1")).catch(() => {});
-    await page.waitForFunction(() => (window as any).odpT && (window as any).odpT("verify.result.notRegisteredLabel") !== "verify.result.notRegisteredLabel");
-    await page.evaluate(id => (window as any).renderInvalid(id), ID);
-    const card = page.locator("#result");
-    await expect(card).toContainText(needle);
-    await expect(card).not.toContainText(/does not exist in the registry|Этого ID нет в реестре/);
-    await expect(card.getByRole("link", { name: label })).toHaveAttribute("href", "verify-07.html?id=" + ID);
-    await expect(card.locator(".status-bar")).toHaveClass(/unverif/);
-  });
-
-test("D1: the legacy not-found card stays registry-neutral when another registry is configured", async ({ page }) => {
-  await offline(page); await page.addInitScript(() => { localStorage.setItem("odp_locale", "en"); sessionStorage.setItem("odp_site_trust_disclosure_ok", "1"); });
-  await page.goto("/verify.html");
-  await page.waitForFunction(() => (window as any).odpT && (window as any).odpT("verify.result.notRegisteredLabelNeutral") !== "verify.result.notRegisteredLabelNeutral");
-  await page.evaluate(id => { (0, eval)("NET").contract = "0x0000000000000000000000000000000000000001"; (window as any).renderInvalid(id); }, ID);
-  await expect(page.locator("#result")).toContainText("Only the registry configured for this page was searched");
-  await expect(page.locator("#result")).not.toContainText("ODP 0.6 registry");
-  await expect(page.locator("#result").getByRole("link", { name: "Check this ID as an ODP 0.7 passport" })).toBeVisible();
-});

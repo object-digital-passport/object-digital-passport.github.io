@@ -1,7 +1,7 @@
 /**
  * ODP shared UI — dual-theme (Fraunces + DM Mono)
  * Author: Andrei Chernikov
- * Used by creator.html, passport.html, verify.html
+ * Used by the 0.7 pages
  * Themes: blue (light, default), dark — switched via data-theme on <html> (see odp-theme.js)
  */
 /* External font @import removed to avoid render-blocking CSS fetches. */
@@ -1464,7 +1464,7 @@ textarea.pm-proof-textarea {
   font-size: 12px; color: var(--text3); flex-shrink: 0; margin-top: 1px;
 }
 
-/* My passports list (passport.html) */
+/* My passports list (removed with the 0.6 site) */
 .passport-list-card { margin-bottom: 28px; }
 .passport-list-card > .card-head {
   text-align: center;

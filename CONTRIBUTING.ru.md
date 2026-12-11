@@ -39,7 +39,7 @@ Passport](https://github.com/object-digital-passport/specifications), а не с
 
 ```bash
 TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && cd "$TMP" && python3 -m http.server 8080
-# → http://127.0.0.1:8080/verify.html
+# → http://127.0.0.1:8080/verify-07.html
 ```
 
 ## Что где лежит
@@ -48,7 +48,7 @@ TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && 
 |---|---|
 | `frontend/` | Страницы, CSS и скрипты интерфейса |
 | `frontend/localization/{en,ru}/` | Каждую строку, которую показывает интерфейс |
-| `backend/` | Код, который говорит с реестром со страницы, — помощники ABI, бандл WalletConnect, `registry-config.json` |
+| `backend/` | Код, который говорит с реестром со страницы, — помощники ABI, бандл WalletConnect |
 | `frontend/e2e/` | Дымовые тесты Playwright |
 
 ## Переводы
@@ -87,7 +87,7 @@ TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && 
 
 ```bash
 cd frontend/e2e && npm install && npx playwright test    # дымовые тесты
-node backend/test/odp-contract-0.7.test.mjs              # модульные тесты слоя чтения, из корня репозитория
+node --test backend/test/odp-v07-reader.test.cjs  # 0.7 registry reader tests, from the repo root
 ```
 
 У `backend` нет `npm test`: его скрипт `test` — стандартная заглушка npm, которая завершается с

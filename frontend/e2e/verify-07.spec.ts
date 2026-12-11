@@ -78,17 +78,6 @@ test('odpass local check distinguishes valid files from confirmed registration',
   await expect(page.getByText(/This file could not be checked/)).toBeVisible();
 });
 
-test('legacy public locator is preserved without forwarding unrelated parameters',async({page})=>{
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/)).*/,route=>route.abort());
-  await page.addInitScript(()=>localStorage.setItem('odp_locale','en'));
-  await page.goto('/verify.html?id=odp%3A%2F%2FODP-2026-09-000000027&secret=do-not-forward');
-  await page.getByRole('button',{name:'Got it'}).click();
-  await page.getByRole('link',{name:'Check an ODP 0.7 passport'}).click();
-  await expect(page).toHaveURL(/verify-07\.html\?id=ODP-2026-09-000000027$/);
-  await expect(page.getByLabel('Passport ID')).toHaveValue('ODP-2026-09-000000027');
-  await expect(page.locator('#result')).toBeEmpty();
-});
-
 test('a direct public locator opens 0.7 verification without forwarding extras', async ({page}) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/)).*/,route=>route.abort());
   await page.addInitScript(()=>localStorage.setItem('odp_locale','en'));
