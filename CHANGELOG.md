@@ -20,6 +20,7 @@ history is in the [specification repository](https://github.com/object-digital-p
 
 ### Added
 
+- **`affiliation-07.html`.** Display-only affiliation between brand, expert and museum profiles on the pinned `ODPRegistryRelations` (SPEC section 4): look up a profile's parent, history and children, check a pending request, and propose, withdraw, confirm, detach or leave from a plain wallet. Replaces the 0.6 affiliation tools; shows the immediate parent only and never implies endorsement.
 - **`document-07.html`.** Wallet document anchor for the pinned 0.7 deployment (SPEC section 11): hash a file in the browser and record its SHA-256 from a registered externally owned wallet, or check which wallets recorded it. Replaces the 0.6 "document attestation" tools.
 
 ### Changed

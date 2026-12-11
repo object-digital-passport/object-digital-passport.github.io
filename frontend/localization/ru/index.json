@@ -19,6 +19,8 @@
     "profileDescription": "Создать профиль для выпуска.",
     "actionsDescription": "Отозвать паспорт или подтвердить для печати.",
     "btnDocument": "Хеш документа",
-    "documentDescription": "Записать или проверить SHA-256 файла."
+    "documentDescription": "Записать или проверить SHA-256 файла.",
+    "btnAffiliation": "Связи профилей",
+    "affiliationDescription": "Связать профиль бренда, эксперта или музея с родителем."
   }
 }

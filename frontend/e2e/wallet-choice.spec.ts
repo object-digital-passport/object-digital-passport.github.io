@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/)).*/, route => route.abort());
 });
 
-for (const route of ['profile', 'issue', 'release', 'document']) {
+for (const route of ['profile', 'issue', 'release', 'document', 'affiliation']) {
   test(`${route} only offers WalletConnect and can retry a failed connection`, async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('odp_locale', 'ru');

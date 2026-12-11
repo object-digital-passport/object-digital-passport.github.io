@@ -19,6 +19,8 @@
     "profileDescription": "Set up your issuer profile.",
     "actionsDescription": "Withdraw a passport or confirm it for print.",
     "btnDocument": "Document hash",
-    "documentDescription": "Record or check a file's SHA-256."
+    "documentDescription": "Record or check a file's SHA-256.",
+    "btnAffiliation": "Affiliation",
+    "affiliationDescription": "Link a brand, expert or museum profile to a parent."
   }
 }

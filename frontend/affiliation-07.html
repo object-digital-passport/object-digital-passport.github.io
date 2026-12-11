@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" class="odp-home"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0d0d"><meta name="color-scheme" content="dark"><title>ODP 0.7 — Affiliation</title>
+<script src="js/odp-i18n-boot.js?v=4"></script>
+<link rel="preload" as="script" href="js/odp-v07-affiliation-ui.js?v=1">
+<link rel="stylesheet" href="css/odp.css?v=20261122"><link rel="stylesheet" href="css/odp-home.css?v=20261123layout">
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js" integrity="sha384-Htz1SE4Sl5aitpvFgr2j0sfsGUIuSXI6t8hEyrlQ93zflEF3a29bH2AvkUROUw7J" crossorigin="anonymous" defer></script>
+<script src="backend/config/odp-wc-config.js" defer></script><script src="backend/js/odp-wallet-wc-loader.js" defer></script><script src="js/odp-v07-wallet.js?v=2" defer></script><script src="backend/js/odp-v07-reader.js" defer></script><script src="backend/js/odp-v07-affiliation.js" defer></script>
+</head><body><main class="page">
+<header class="header-row"><div class="header-left"><a href="index.html"><img class="home-logo" src="odp-logo.png" width="720" height="463" alt="ODP"></a><h1 data-copy="title">Affiliation</h1><p class="sub">ODP 0.7 · Polygon</p></div><div class="header-toolbar"><div class="odp-lang-wrap odp-workflow-language" hidden><select id="language" class="odp-lang-select" aria-label="Language"></select></div></div></header>
+<nav class="nav" aria-label="ODP"><a href="index.html" data-copy="home">Home</a><a href="verify-07.html" data-copy="verify">Verify</a><a href="profile-07.html" data-copy="profile">Profile</a></nav>
+<section class="card"><div class="card-body">
+<p data-copy="note">Affiliation only records that two brand, expert or museum profiles agreed to be linked, and in which direction. It is not an endorsement, certification or guarantee by the parent.</p>
+<h2 data-copy="lookupTitle">Look up a profile</h2>
+<form id="lookup"><label for="profileId" data-copy="profileId">Profile ID</label><input id="profileId" required autocomplete="off" spellcheck="false" placeholder="B-123-456-789-012"><button class="btn" data-copy="lookupBtn">Show affiliation</button></form>
+<div id="lookupResult" aria-live="polite"></div>
+<form id="pendingForm"><label for="pParent" data-copy="pendingParent">Parent profile ID</label><input id="pParent" required autocomplete="off" spellcheck="false"><label for="pChild" data-copy="pendingChild">Child profile ID</label><input id="pChild" required autocomplete="off" spellcheck="false"><button class="btn btn-sec" data-copy="pendingBtn">Check pending request</button></form>
+<div id="pendingResult" aria-live="polite"></div>
+</div></section>
+<section class="card"><div class="card-body">
+<h2 data-copy="manageTitle">Manage your affiliation</h2>
+<p data-copy="manageIntro">Connect the wallet of a brand, expert or museum profile. A child proposes, the parent confirms. Either side can end the link. Only plain (non-contract) accounts are supported here.</p>
+<button type="button" class="btn" id="connect" data-copy="connect">Connect with WalletConnect</button><button id="disconnect" type="button" class="btn btn-sec" hidden data-copy="disconnect">Disconnect wallet</button><p id="walletHelp" class="fhint" data-copy="walletHelp">Choose your wallet in WalletConnect and approve the connection.</p><p id="status" role="status" aria-live="polite"></p>
+<form id="manage" hidden><label for="action" data-copy="action">Action</label><select id="action"><option value="propose" data-copy="propose">Ask a parent to link me (propose)</option><option value="cancel" data-copy="cancel">Withdraw my request</option><option value="confirm" data-copy="confirm">Confirm a child</option><option value="detach" data-copy="detach">Remove a child</option><option value="leave" data-copy="leave">Leave my parent</option></select>
+<div id="targetGroup"><label for="target" id="targetLabel" data-copy="targetParent">Parent profile ID</label><input id="target" autocomplete="off" spellcheck="false" placeholder="P-123-456-789-012"></div>
+<button type="button" class="btn" id="review" data-copy="review">Review</button>
+<button type="button" class="btn btn-sec" id="forget" hidden data-copy="forget">I checked my wallet: clear the unknown attempt</button>
+<section id="confirmation" hidden><h2 tabindex="-1" data-copy="confirmTitle">Confirm the action</h2><p id="summary"></p>
+<label><input id="confirm" type="checkbox"> <span data-copy="agree">I understand that this public record is written to the registry.</span></label><button type="submit" class="btn" data-copy="send">Confirm in wallet</button><button type="button" class="btn btn-sec" id="back" data-copy="back">Back</button></section></form>
+</div></section></main><script src="js/odp-v07-affiliation-ui.js?v=1"></script>
+</body></html>
