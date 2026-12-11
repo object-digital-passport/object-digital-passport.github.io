@@ -68,6 +68,12 @@ test('a finalized failed transaction frees the journal; the next confirmation ca
   assert.equal((await D.record(a)).state, 'failed'); assert.equal(a.sent.length, 0);
   assert.equal((await D.record(a)).state, 'submitted'); assert.equal(a.sent.length, 1);
 });
+test('a failed attempt with another URI still frees the journal for the newly reviewed URI', async () => {
+  const old = D.prepare({ hash, uri: 'https://old.example/a.pdf', abi, ethers }), a = failedFixture({ tx: { input: old.data } });
+  assert.equal((await D.record({ ...a, uri: '' })).state, 'failed');
+  const other = failedFixture({ tx: { input: D.prepare({ hash: '0x' + 'ee'.repeat(32), abi, ethers }).data } });
+  assert.equal((await D.record(other)).state, 'unresolved');
+});
 test('unknown, pending, unfinalized, successful or mismatched transactions stay blocked', async () => {
   for (const over of [{ receipt: null }, { finalized: '0x5' }, { receipt: { status: '0x1' } }, { tx: { to: '0x' + '2'.repeat(40) } }, { tx: { input: '0x00' } }, { tx: { from: '0x' + '3'.repeat(40) } }]) {
     const a = failedFixture(over);

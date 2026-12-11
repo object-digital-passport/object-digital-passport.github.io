@@ -66,8 +66,15 @@
       }
     };
   }
-  /** True only if the journalled transaction is this very call, from this wallet, and failed in a finalized block. */
-  async function failedFinalized(ethereum, raw, wallet, plan) {
+  /** The old attempt may have carried a different URI, so compare the function and document hash only. */
+  function anchorsHash(input, hash, abi, ethers) {
+    try {
+      const iface = new ethers.utils.Interface(abi), call = iface.parseTransaction({ data: input });
+      return call.name === "attestExternalDocument" && String(call.args[0]).toLowerCase() === hash.toLowerCase();
+    } catch (_) { return false; }
+  }
+  /** True only if the journalled transaction anchors this document, from this wallet, and failed in a finalized block. */
+  async function failedFinalized(ethereum, raw, wallet, hash, abi, ethers) {
     let journal;
     try { journal = JSON.parse(raw); } catch (_) { return false; }
     if (!journal || journal.state !== "submitted" || !HASH.test(journal.txHash || "")) return false;
@@ -79,7 +86,7 @@
       ]);
       const same = a => String(a || "").toLowerCase();
       return !!(tx && receipt && finalized && same(tx.hash) === journal.txHash && same(tx.from) === wallet.toLowerCase() && same(tx.to) === ANCHOR &&
-        same(tx.input) === plan.data.toLowerCase() && same(receipt.transactionHash) === journal.txHash && receipt.status === "0x0" &&
+        anchorsHash(tx.input, hash, abi, ethers) && same(receipt.transactionHash) === journal.txHash && receipt.status === "0x0" &&
         /^0x[0-9a-f]+$/i.test(receipt.blockNumber || "") && Number(receipt.blockNumber) <= Number(finalized.number));
     } catch (_) { return false; }
   }
@@ -97,7 +104,7 @@
       if (current.attested) return { state: "recorded", attestation: current };
       if (existing !== null) {
         // Only a finalized, matching, failed receipt frees the journal; unknown or pending stays blocked.
-        if (!(await failedFinalized(ethereum, existing, wallet, plan))) return { state: "unresolved" };
+        if (!(await failedFinalized(ethereum, existing, wallet, hash, abi, ethers))) return { state: "unresolved" };
         try { storage.removeItem(key); } catch (_) { throw new Error("Anchor journal unavailable"); }
         return { state: "failed" };
       }
