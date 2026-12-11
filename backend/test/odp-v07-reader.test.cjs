@@ -163,9 +163,9 @@ test('receipt must match a finalized canonical block and the exact mint event', 
   await assert.rejects(client.verifyReceipt({ ...claim, registry: creator }), /Invalid receipt claim/);
 });
 
-test('ethers 5.7.2 parses a real PassportMinted log for receipt verification', async () => {
+test('ethers 5.8.0 parses a real PassportMinted log for receipt verification', async () => {
   const ethers = require('ethers'), f = fixture();
-  assert.equal(ethers.version, 'ethers/5.7.2');
+  assert.equal(ethers.version, 'ethers/5.8.0');
   const id = 'ODP-2026-09-000000027', hash = '0x' + 'a'.repeat(64);
   const blockHash = '0x' + 'b'.repeat(64), op = '0x' + 'c'.repeat(64), creator = '0x' + '1'.repeat(40);
   const h = { passportId:id, contractVersion:7, creator, creatorId:'C-1', title:'A', authorName:'B', domain:'art', objectType:'physical', year:2026, month:9 };
