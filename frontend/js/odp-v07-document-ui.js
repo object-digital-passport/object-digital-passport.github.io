@@ -39,18 +39,24 @@
   async function readClient(provider) {
     return ODPV07Document.open(provider, await abiPromise, ethers);
   }
+  let checkToken = 0;
+  // A new selection invalidates any lookup still in flight and clears the shown result.
+  $('checkFile').addEventListener('input', () => { checkToken++; $('checkResult').replaceChildren(); });
   $('check').addEventListener('submit', async event => {
     event.preventDefault();
     const out = $('checkResult'), file = $('checkFile').files[0];
     if (!file) return;
+    const token = ++checkToken, stale = () => token !== checkToken;
     out.textContent = t('hashing');
     try {
       const hash = await sha(file);
+      if (stale()) return;
       out.textContent = t('checking');
       let results = null;
       for (const url of ['https://polygon.drpc.org', 'https://polygon-bor-rpc.publicnode.com']) {
         try { results = await (await readClient(new ethers.providers.JsonRpcProvider({ url, timeout: 10000 }, { name: 'polygon', chainId: 137 }))).find(hash); break; } catch (_) {}
       }
+      if (stale()) return;
       if (!results) { out.textContent = t('checkError'); return; }
       out.replaceChildren();
       const head = document.createElement('p'); head.className = 'mono'; head.textContent = t('hashLabel') + hash; out.append(head);
@@ -62,7 +68,7 @@
         else if (r.uri) p.append(document.createElement('br'), t('link') + ': ' + r.uri);
         out.append(p);
       }
-    } catch (_) { out.textContent = t('checkError'); }
+    } catch (_) { if (!stale()) out.textContent = t('checkError'); }
   });
 
   function invalidate(key = 'changed') { current = null; $('record').hidden = true; closeReview(); status(key); }
