@@ -67,6 +67,8 @@ jobs:
         run: node --test backend/test/odp-v07-document.test.cjs
       - name: 0.7 affiliation
         run: node --test backend/test/odp-v07-affiliation.test.cjs
+      - name: 0.7 passport list and hosting links
+        run: node --test backend/test/odp-v07-passports.test.cjs
       - name: Public passport link parsing
         run: node --test frontend/test/odp-v07-locator.test.cjs
       - name: Verify page helpers, against the normative vectors
