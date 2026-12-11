@@ -34,6 +34,14 @@
     const contract = new ethers.Contract(RELATIONS, abi, provider);
     if (String(await contract.odpRegistry({ blockTag: first })).toLowerCase() !== REGISTRY) throw new Error("Relations are not linked to the approved registry");
     const registry = new ethers.Contract(REGISTRY, registryAbi, provider);
+    // The registry reverts with EC(2) for a well-formed ID that is not registered; any other failure is a real read error.
+    const missing = error => {
+      for (let e = error, i = 0; e && i < 4; e = e.error, i++) {
+        if (typeof e.data !== "string" || !/^0x[0-9a-f]+$/i.test(e.data)) continue;
+        try { const parsed = new ethers.utils.Interface(registryAbi).parseError(e.data); return parsed.name === "EC" && Number(parsed.args[0]) === 2; } catch (_) { return false; }
+      }
+      return false;
+    };
     const need = id => { if (!ID.test(id || "")) throw new Error("Invalid profile ID"); return id; };
     const validOrEmpty = id => { if (id !== "" && !ID.test(id)) throw new Error("Invalid relation record"); return id; };
     return {
@@ -42,7 +50,9 @@
         need(id);
         const blockTag = await finalizedBlock(provider), options = { blockTag };
         // An unregistered ID returns the same empty relation defaults as a profile with no links, so say so first.
-        if ((await registry.getCreator(id, options)).creatorId !== id) return { id, registered: false, blockNumber: blockTag };
+        let creator;
+        try { creator = await registry.getCreator(id, options); } catch (error) { if (!missing(error)) throw error; creator = { creatorId: "" }; }
+        if (creator.creatorId !== id) return { id, registered: false, blockNumber: blockTag };
         const [parent, trail] = await Promise.all([contract.getAffiliatedParent(id, options), contract.getAffiliationAudit(id, options)]);
         const children = []; let total = 0;
         for (let offset = 0; offset === 0 || (offset < total && offset < MAX_CHILDREN); offset += PAGE) {

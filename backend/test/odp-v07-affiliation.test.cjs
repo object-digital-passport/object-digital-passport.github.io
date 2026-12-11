@@ -4,6 +4,7 @@ const ethers = require('ethers');
 const abi = require('../config/odp-0.7/ODPRegistryRelations.json');
 const A = require('../js/odp-v07-affiliation.js');
 const wallet = '0x' + '1'.repeat(40), ME = 'B-111-111-111-111', OTHER = 'P-222-222-222-222';
+const abiRegistry = require('../config/odp-0.7/ObjectDigitalPassport.json');
 const iface = new ethers.utils.Interface(abi);
 
 test('encodes each action for the pinned relations contract and rejects bad targets', () => {
@@ -79,29 +80,36 @@ function fakeChain(data) {
     getAffiliationAudit = async () => ({ activeParent: data.parent, joinedAt: 5, detachedAt: 0, lastDetachedFromParent: '' });
     getAffiliatedChildrenPaged = async (_id, offset) => ({ result: data.children.slice(offset, offset + 50), total: data.children.length });
     isAffiliationPending = async () => data.pending;
-    getCreator = async id => ({ creatorId: data.unregistered ? '' : id });
+    getCreator = async id => {
+      if (data.unregistered) { const e = new Error('call revert exception'); e.code = 'CALL_EXCEPTION'; e.data = new ethers.utils.Interface(abiRegistry).encodeErrorResult('EC', [data.unregistered === 'other' ? 3 : 2]); throw e; }
+      return { creatorId: id };
+    };
   }
-  return { provider, fakeEthers: { utils: { keccak256: () => A.RUNTIME_HASH }, Contract } };
+  return { provider, fakeEthers: { utils: { keccak256: () => A.RUNTIME_HASH, Interface: ethers.utils.Interface }, Contract } };
 }
 test('audit reads parent, history and children from one finalized block', async () => {
   const kids = Array.from({ length: 60 }, (_, i) => 'M-' + String(100 + i) + '-000-000-000');
   const { provider, fakeEthers } = fakeChain({ parent: OTHER, children: kids, pending: true });
-  const client = await A.open(provider, abi, fakeEthers, abi), r = await client.audit(ME);
+  const client = await A.open(provider, abi, fakeEthers, abiRegistry), r = await client.audit(ME);
   assert.equal(r.parent, OTHER); assert.equal(r.children.length, 60); assert.equal(r.joinedAt, 5); assert.equal(r.blockNumber, 32);
   assert.equal(await client.pending(OTHER, ME), true);
   assert.equal(r.registered, true);
   await assert.rejects(client.audit('C-111-111-111-111'), /Invalid/);
-  const bad = await A.open(provider, abi, { ...fakeEthers, utils: { keccak256: () => '0x' + '0'.repeat(64) } }, abi).catch(e => e);
+  const bad = await A.open(provider, abi, { ...fakeEthers, utils: { keccak256: () => '0x' + '0'.repeat(64) } }, abiRegistry).catch(e => e);
   assert.match(String(bad), /does not match/);
 });
 test('audit rejects malformed or oversized records', async () => {
   const { provider, fakeEthers } = fakeChain({ parent: 'nonsense', children: [], pending: false });
-  await assert.rejects((await A.open(provider, abi, fakeEthers, abi)).audit(ME), /Invalid relation record/);
+  await assert.rejects((await A.open(provider, abi, fakeEthers, abiRegistry)).audit(ME), /Invalid relation record/);
   const big = fakeChain({ parent: '', children: Array.from({ length: 101 }, (_, i) => 'M-' + String(100 + i) + '-000-000-000'), pending: false });
-  await assert.rejects((await A.open(big.provider, abi, big.fakeEthers, abi)).audit(ME), /Invalid relation record/);
+  await assert.rejects((await A.open(big.provider, abi, big.fakeEthers, abiRegistry)).audit(ME), /Invalid relation record/);
 });
 test('audit reports an unregistered ID instead of an empty affiliation', async () => {
   const { provider, fakeEthers } = fakeChain({ parent: '', children: [], pending: false, unregistered: true });
-  const r = await (await A.open(provider, abi, fakeEthers, abi)).audit(ME);
+  const r = await (await A.open(provider, abi, fakeEthers, abiRegistry)).audit(ME);
   assert.deepEqual(r, { id: ME, registered: false, blockNumber: 32 });
+});
+test('audit keeps other registry reverts as read errors', async () => {
+  const { provider, fakeEthers } = fakeChain({ parent: '', children: [], pending: false, unregistered: 'other' });
+  await assert.rejects((await A.open(provider, abi, fakeEthers, abiRegistry)).audit(ME), /call revert/);
 });
