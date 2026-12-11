@@ -42,7 +42,8 @@ for (const width of [768, 1440, 1920]) {
             centered: Math.abs((header.left + header.right) / 2 - document.documentElement.clientWidth / 2),
             edgeMismatch: Math.max(...[nav, ...cards].flatMap(item =>
               [Math.abs(item.left - header.left), Math.abs(item.right - header.right)])),
-            languageRight: Math.abs(language.parentElement!.getBoundingClientRect().right - header.right),
+            // the header is an inset surface: 24px padding + 1px border on each side
+            languageRight: Math.abs(header.right - language.parentElement!.getBoundingClientRect().right - 25),
             languageBackground: getComputedStyle(language).backgroundColor,
             buttonExcess: connect ? connect.getBoundingClientRect().width - label.getBoundingClientRect().width : 0,
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
