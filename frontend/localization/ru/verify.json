@@ -122,7 +122,7 @@
       "base64Label": "Или вставьте Base64 payload",
       "base64Placeholder": "Base64 raw CBOR payload",
       "submitBtn": "Проверить офлайн-данные паспорта",
-      "needNet": "RPC ещё не готов.",
+      "needNet": "Соединение с сетью не готово. Проверьте интернет и перезагрузите страницу.",
       "needPassportId": "Введите корректный Passport ID (ODP-…).",
       "needPayload": "Сначала выберите файл payload или вставьте Base64.",
       "loading": "Читаем и проверяем payload…",
