@@ -122,7 +122,7 @@
       "base64Label": "Or paste Base64 payload",
       "base64Placeholder": "Base64 raw CBOR payload",
       "submitBtn": "Check offline payload",
-      "needNet": "Network connection is not ready yet. Try again in a moment.",
+      "needNet": "Network connection is not ready. Check your internet connection and reload the page.",
       "needPassportId": "Enter a valid Passport ID (ODP-…).",
       "needPayload": "Choose a payload file or paste Base64 first.",
       "loading": "Reading and checking payload…",
