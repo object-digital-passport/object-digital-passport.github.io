@@ -61,10 +61,10 @@ jobs:
           npm run build:schemas
           npm run build:wc
           git diff --exit-code -- js/odp-v07-schemas.bundle.js js/odp-wallet-wc.bundle.js
-      - name: SPEC 0.7 read layer, against the published vectors
-        run: node backend/test/odp-contract-0.7.test.mjs
       - name: Pinned 0.7 registry reader
         run: node --test backend/test/odp-v07-reader.test.cjs
+      - name: 0.7 wallet document anchor
+        run: node --test backend/test/odp-v07-document.test.cjs
       - name: Public passport link parsing
         run: node --test frontend/test/odp-v07-locator.test.cjs
       - name: Verify page helpers, against the normative vectors

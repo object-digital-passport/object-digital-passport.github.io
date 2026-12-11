@@ -17,6 +17,8 @@
     "verifyDescription": "Проверить паспорт или профиль.",
     "passportDescription": "Подготовить и зарегистрировать объект.",
     "profileDescription": "Создать профиль для выпуска.",
-    "actionsDescription": "Отозвать паспорт или подтвердить для печати."
+    "actionsDescription": "Отозвать паспорт или подтвердить для печати.",
+    "btnDocument": "Хеш документа",
+    "documentDescription": "Записать или проверить SHA-256 файла."
   }
 }

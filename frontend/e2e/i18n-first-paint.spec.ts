@@ -62,7 +62,7 @@ for (const [route, title] of v07) {
   });
 }
 
-test('a saved language survives reload and links between the legacy and 0.7 pages', async ({ page }) => {
+test('a saved language survives reload and links between the 0.7 pages', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await page.getByLabel('Язык', { exact: true }).selectOption('en');
@@ -78,7 +78,7 @@ test('a saved language survives reload and links between the legacy and 0.7 page
   await expect(page.getByLabel('Язык', { exact: true })).toHaveValue('ru');
 });
 
-for (const [route, selector] of [['index', '.home-intro h2'], ['verify', 'h1']]) {
+for (const [route, selector] of [['index', '.home-intro h2']]) {
   test(`${route} stays hidden until successful slow dictionaries are applied`, async ({ page }) => {
     let releaseDictionaries!: () => void;
     let seenDictionary!: () => void;

@@ -2,7 +2,7 @@ name: Deploy site to GitHub Pages
 
 # Publishes the reference web UI at https://object-digital-passport.github.io/
 #
-#   /            — frontend/ (verify, passport, creator)
+#   /            — frontend/ (the ODP 0.7 pages)
 #   /backend/    — the browser-side registry client the pages load
 #
 # The specification is a separate repository and publishes its own pages; nothing here
@@ -32,24 +32,10 @@ jobs:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - name: Stage the site
-        env:
-          ODP_CONTRACT_ADDRESS: ${{ secrets.ODP_CONTRACT_ADDRESS || vars.ODP_CONTRACT_ADDRESS }}
         run: |
           mkdir -p _site
           cp -r frontend/. _site/
           cp -r backend _site/backend
-          if [ -n "$ODP_CONTRACT_ADDRESS" ]; then
-            # The value is spliced into sed and JSON below; accept only a plain address.
-            [[ "$ODP_CONTRACT_ADDRESS" =~ ^0x[0-9a-fA-F]{40}$ ]] || { echo "ODP_CONTRACT_ADDRESS is not a 0x address"; exit 1; }
-            echo "Injecting ODP_CONTRACT_ADDRESS into NET.contract + registry-config.json"
-            for f in _site/creator.html _site/passport.html _site/verify.html; do
-              test -f "$f" || continue
-              sed -i "s|contract: \"[^\"]*\",|contract: \"${ODP_CONTRACT_ADDRESS}\",|" "$f"
-            done
-            printf '{"contract":"%s"}\n' "$ODP_CONTRACT_ADDRESS" > _site/backend/config/registry-config.json
-          else
-            echo "ODP_CONTRACT_ADDRESS empty — set the Actions secret or repo Variable, then redeploy"
-          fi
 
       - name: Keep /demo/ working
         # The monorepo served these pages under /demo/. Anything already linking there keeps

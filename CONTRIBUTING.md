@@ -37,7 +37,7 @@ No build step, no server — the pages are static and talk to the chain from the
 
 ```bash
 TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && cd "$TMP" && python3 -m http.server 8080
-# → http://127.0.0.1:8080/verify.html
+# → http://127.0.0.1:8080/verify-07.html
 ```
 
 ## What is where
@@ -46,7 +46,7 @@ TMP=$(mktemp -d) && cp -r frontend/. "$TMP/" && cp -r backend "$TMP/backend" && 
 |---|---|
 | `frontend/` | The pages, CSS and UI scripts |
 | `frontend/localization/{en,ru}/` | Every string the interface shows |
-| `backend/` | Code that talks to the registry from the page — ABI helpers, WalletConnect bundle, `registry-config.json` |
+| `backend/` | Code that talks to the registry from the page — ABI helpers, WalletConnect bundle |
 | `frontend/e2e/` | Playwright smoke tests |
 
 ## Translations
@@ -86,7 +86,7 @@ translation is a bug.
 
 ```bash
 cd frontend/e2e && npm install && npx playwright test    # smoke tests
-node backend/test/odp-contract-0.7.test.mjs              # read-layer unit tests, from the repo root
+node --test backend/test/odp-v07-reader.test.cjs  # 0.7 registry reader tests, from the repo root
 ```
 
 `backend` has no `npm test` — its `test` script is npm's default stub and exits 1. The read-layer

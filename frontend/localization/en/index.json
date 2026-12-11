@@ -17,6 +17,8 @@
     "verifyDescription": "Check a passport or profile.",
     "passportDescription": "Prepare and register an object.",
     "profileDescription": "Set up your issuer profile.",
-    "actionsDescription": "Withdraw a passport or confirm it for print."
+    "actionsDescription": "Withdraw a passport or confirm it for print.",
+    "btnDocument": "Document hash",
+    "documentDescription": "Record or check a file's SHA-256."
   }
 }
