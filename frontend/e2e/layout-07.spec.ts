@@ -60,3 +60,20 @@ for (const width of [768, 1440, 1920]) {
     });
   }
 }
+
+test('Russian headings stay clear of the language picker at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/)).*/, route => route.abort());
+  await page.addInitScript(() => localStorage.setItem('odp_locale', 'ru'));
+  for (const name of ['verify-07', 'profile-07', 'issue-07', 'release-07']) {
+    await page.goto('/' + name + '.html');
+    await expect(page.locator('#language')).toHaveValue('ru');
+    const r = await page.evaluate(() => {
+      const h = document.querySelector('.page > header h1')!;
+      const range = document.createRange(); range.selectNodeContents(h);
+      const t = range.getBoundingClientRect(), l = document.querySelector('.odp-lang-wrap')!.getBoundingClientRect();
+      return { clear: t.right <= l.left + 1 || t.bottom <= l.top + 1 || t.top >= l.bottom - 1 };
+    });
+    expect(r.clear, name + ' heading clear of language picker').toBe(true);
+  }
+});
