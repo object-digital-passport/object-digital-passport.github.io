@@ -7,7 +7,7 @@
       manageTitle:'Manage your affiliation', manageIntro:'Connect the wallet of a brand, expert or museum profile. A child proposes, the parent confirms. Either side can end the link. Only plain (non-contract) accounts are supported here.',
       connect:'Connect with WalletConnect', disconnect:'Disconnect wallet', walletHelp:'Choose your wallet in WalletConnect and approve the connection.',
       action:'Action', propose:'Ask a parent to link me (propose)', cancel:'Withdraw my request', confirm:'Confirm a child', detach:'Remove a child', leave:'Leave my parent',
-      targetParent:'Parent profile ID', targetChild:'Child profile ID', review:'Review', confirmTitle:'Confirm the action', agree:'I understand that this public record is written to the registry.', send:'Confirm in wallet', back:'Back', forget:'I checked my wallet: clear the unknown attempt', forgotten:'The unknown attempt was cleared. You can review and send again.',
+      targetParent:'Parent profile ID', targetChild:'Child profile ID', review:'Review', confirmTitle:'Confirm the action', agree:'I understand that this public record is written to the registry.', send:'Confirm in wallet', back:'Back', forget:'I checked my wallet: clear the unknown attempt', stale:'This attempt changed in another tab. Review it again before clearing anything.', forgotten:'The unknown attempt was cleared. You can review and send again.',
       reading:'Reading the registry…', readError:'Could not read the registry. Try again later.', badId:'Enter a brand, expert or museum profile ID such as B-123-456-789-012.',
       parentLabel:'Parent: ', noParent:'No parent.', since:'Linked since ', lastLeft:'Last linked to: ', childrenLabel:'Children: ', noChildren:'No children.', block:'Finalized block ', pendingYes:'A request from the child to this parent is pending.', pendingNo:'No pending request.',
       connecting:'Checking wallet and registry…', ready:'Wallet connected: ', connectError:'Could not connect. Open WalletConnect again and select one account on Polygon.', changed:'Wallet changed. Reconnect to continue.', disconnected:'Wallet disconnected.',
@@ -19,7 +19,7 @@
       manageTitle:'Управление связью', manageIntro:'Подключите кошелёк профиля бренда, эксперта или музея. Дочерний профиль предлагает связь, родитель подтверждает. Любая сторона может её прекратить. Здесь поддерживаются только обычные аккаунты (не контракты).',
       connect:'Подключить через WalletConnect', disconnect:'Отключить кошелёк', walletHelp:'Выберите кошелёк в WalletConnect и подтвердите подключение.',
       action:'Действие', propose:'Предложить родителю связь (запрос)', cancel:'Отозвать мой запрос', confirm:'Подтвердить дочерний профиль', detach:'Убрать дочерний профиль', leave:'Выйти из связи с родителем',
-      targetParent:'Номер родительского профиля', targetChild:'Номер дочернего профиля', review:'Проверить', confirmTitle:'Подтвердить действие', agree:'Я понимаю, что эта публичная запись попадёт в реестр.', send:'Подтвердить в кошельке', back:'Назад', forget:'Я проверил кошелёк: сбросить неизвестную попытку', forgotten:'Неизвестная попытка сброшена. Можно проверить и отправить снова.',
+      targetParent:'Номер родительского профиля', targetChild:'Номер дочернего профиля', review:'Проверить', confirmTitle:'Подтвердить действие', agree:'Я понимаю, что эта публичная запись попадёт в реестр.', send:'Подтвердить в кошельке', back:'Назад', forget:'Я проверил кошелёк: сбросить неизвестную попытку', stale:'Эта попытка изменилась в другой вкладке. Проверьте её заново, прежде чем что-то сбрасывать.', forgotten:'Неизвестная попытка сброшена. Можно проверить и отправить снова.',
       reading:'Читаем реестр…', readError:'Не удалось прочитать реестр. Попробуйте позже.', badId:'Введите номер профиля бренда, эксперта или музея, например B-123-456-789-012.',
       parentLabel:'Родитель: ', noParent:'Родителя нет.', since:'Связаны с ', lastLeft:'Прежняя связь с: ', childrenLabel:'Дочерние профили: ', noChildren:'Дочерних профилей нет.', block:'Финализированный блок ', pendingYes:'Запрос от дочернего профиля к этому родителю ожидает подтверждения.', pendingNo:'Ожидающего запроса нет.',
       connecting:'Проверяем кошелёк и реестр…', ready:'Кошелёк подключён: ', connectError:'Не удалось подключиться. Откройте WalletConnect снова и выберите один аккаунт в сети Polygon.', changed:'Кошелёк изменился. Подключите его снова.', disconnected:'Кошелёк отключён.',
@@ -123,9 +123,11 @@
     $('summary').textContent = $('action').selectedOptions[0].textContent + (target ? '\n' + target : '') + '\n' + current.wallet;
     $('confirm').checked = false; $('confirmation').hidden = false; $('confirmation').querySelector('h2').focus(); status('ready', current.wallet);
   });
-  $('forget').addEventListener('click', () => {
+  $('forget').addEventListener('click', async () => {
     if (busy || !current || !stuck) return;
-    try { ODPV07Affiliation.forget({ ...stuck, wallet: current.wallet, storage: localStorage }); stuck = null; status('forgotten'); } catch (_) { status('error'); }
+    busy = true; render();
+    try { const r = await ODPV07Affiliation.forget({ ...stuck, wallet: current.wallet, storage: localStorage, locks: navigator.locks }); stuck = null; status(r.state); } catch (_) { status('error'); }
+    finally { busy = false; render(); }
   });
   $('back').addEventListener('click', () => { closeReview(); $('review').focus(); });
   $('manage').addEventListener('submit', async event => {
@@ -135,7 +137,7 @@
     busy = true; status('connecting');
     try {
       const result = await ODPV07Affiliation.send({ ...reviewed, wallet: current.wallet, ethereum: current.eth, reader: current.reader, relations: current.relations, abi: current.abi, ethers, storage: localStorage, locks: navigator.locks });
-      stuck = result.state === 'unresolved' ? reviewed : null;
+      stuck = result.state === 'unresolved' ? { ...reviewed, entry: result.entry } : null;
       status(result.state, result.state === 'submitted' ? result.hash : '');
     } catch (_) { status('error'); }
     finally { busy = false; closeReview(); render(); }

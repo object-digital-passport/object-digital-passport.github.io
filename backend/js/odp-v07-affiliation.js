@@ -114,10 +114,18 @@
     } catch (_) { return false; }
   }
   const journalKey = (wallet, action, target) => "odp-v07-affiliation:" + RELATIONS + ":" + wallet.toLowerCase() + ":" + action + ":" + (target || "");
-  /** Explicit recovery: the user has checked wallet history and pending transactions, so the blocked attempt is dropped. */
-  function forget({ action, target, wallet, storage }) {
-    if (!ACTIONS[action] || !/^0x[0-9a-f]{40}$/i.test(wallet || "") || !storage) throw new Error("Invalid affiliation action");
-    try { storage.removeItem(journalKey(wallet, action, target)); } catch (_) { throw new Error("Affiliation journal unavailable"); }
+  /** Explicit recovery: the user has checked wallet history and pending transactions. Under the send() lock, only the exact entry the user was shown is dropped; a newer entry from another tab stays. */
+  function forget({ action, target, wallet, storage, locks, entry }) {
+    if (!ACTIONS[action] || !/^0x[0-9a-f]{40}$/i.test(wallet || "") || !storage || !locks || typeof locks.request !== "function" || typeof entry !== "string") throw new Error("Invalid affiliation action");
+    const key = journalKey(wallet, action, target);
+    return locks.request(key, { ifAvailable: true }, async lock => {
+      if (!lock) throw new Error("Affiliation operation already in progress");
+      try {
+        if (storage.getItem(key) !== entry) return { state: "stale" };
+        storage.removeItem(key);
+      } catch (_) { throw new Error("Affiliation journal unavailable"); }
+      return { state: "forgotten" };
+    });
   }
   /** The lock and persistent journal prevent a second prompt after an uncertain hand-off. EOA wallets only. */
   async function send({ action, target, wallet, ethereum, reader, relations, storage, locks, abi, ethers, now = Date.now() }) {
@@ -129,7 +137,7 @@
       let existing;
       try { existing = storage.getItem(key); } catch (_) { throw new Error("Affiliation journal unavailable"); }
       if (existing !== null) {
-        if (!(await settled(ethereum, existing))) return { state: "unresolved" };
+        if (!(await settled(ethereum, existing))) return { state: "unresolved", entry: existing };
         try { storage.removeItem(key); } catch (_) { throw new Error("Affiliation journal unavailable"); }
       }
       const verdict = await check({ action, target, wallet, reader, relations });
@@ -153,9 +161,9 @@
       try { txHash = await ethereum.request({ method: "eth_sendTransaction", params: [tx] }); }
       catch (error) {
         if (error && error.code === 4001) { try { storage.removeItem(key); } catch (_) {} return { state: "rejected" }; }
-        return { state: "unresolved" };
+        return { state: "unresolved", entry: journal };
       }
-      if (!TX.test(txHash || "")) return { state: "unresolved" };
+      if (!TX.test(txHash || "")) return { state: "unresolved", entry: journal };
       try { storage.setItem(key, JSON.stringify({ ...JSON.parse(journal), state: "submitted", txHash: txHash.toLowerCase() })); } catch (_) {}
       return { state: "submitted", hash: txHash };
     });

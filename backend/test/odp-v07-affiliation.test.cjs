@@ -50,9 +50,17 @@ test('a journal without a transaction hash stays blocked until the user forgets 
   a.storage.setItem(key, JSON.stringify({ state: 'before-wallet', at: t0 }));
   assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 86_400_000 })).state, 'unresolved');
   assert.equal(a.sent.length, 0);
-  A.forget({ action: 'leave', wallet, storage: a.storage });
+  const shown = (await A.send({ ...a, action: 'leave', now: t0 })).entry;
+  assert.equal((await A.forget({ action: 'leave', wallet, storage: a.storage, locks: a.locks, entry: shown })).state, 'forgotten');
   assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 86_400_000 })).state, 'submitted');
   assert.equal(a.sent.length, 1);
+  // a stale tab must not delete the newer entry (which holds a pending transaction hash)
+  assert.equal((await A.forget({ action: 'leave', wallet, storage: a.storage, locks: a.locks, entry: shown })).state, 'stale');
+  assert.notEqual(a.storage.getItem(key), null);
+  assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 86_400_001 })).state, 'unresolved');
+  assert.equal(a.sent.length, 1);
+  // and recovery is refused while another operation holds the lock
+  await assert.rejects(A.forget({ action: 'leave', wallet, storage: a.storage, locks: { request: async (_k, _o, fn) => fn(null) }, entry: shown }), /in progress/);
 });
 test('preconditions stop before the wallet', async () => {
   const cases = [
