@@ -16,7 +16,7 @@ history is in the [specification repository](https://github.com/object-digital-p
 
 ### Removed
 
-- **The ODP 0.6 site.** `verify.html`, `creator.html`, `passport.html`, the 0.6 registry client (`odp-contract.js`, `odp-passport-v03-ops.js`), the profile ID-card and date helpers, their translations, the legacy trust-disclosure page and `registry-config.json` are gone, as are the legacy links on the 0.7 verifier. The 0.7 pages cover verification, profile registration, issuing and passport actions. ODP 0.6 records can no longer be checked on this site; the 0.6 registry itself is unchanged on chain.
+- **The ODP 0.6 site.** `verify.html`, `creator.html`, `passport.html`, the 0.6 registry client (`odp-contract.js`, `odp-passport-v03-ops.js`), the profile ID-card and date helpers, their translations, the legacy trust-disclosure page and `registry-config.json` are gone, as are the legacy links on the 0.7 verifier. The 0.7 pages cover verification, profile registration, issuing and passport actions. ODP 0.6 records can no longer be checked on this site; the 0.6 registry itself is unchanged on chain. `verify.html`, `creator.html` and `passport.html` remain as redirects to `verify-07.html`, `profile-07.html` and `issue-07.html`.
 
 ### Added
 

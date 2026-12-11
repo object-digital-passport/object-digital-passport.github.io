@@ -9,7 +9,7 @@
       hashing:'Computing SHA-256…', checking:'Reading the registry…', hashLabel:'SHA-256: ', none:'No wallet has recorded this hash in the approved registry.', found:'Recorded by: ', at:'at', link:'Link',
       checkError:'Could not read the registry. Try again later.', connecting:'Checking wallet and registry…', ready:'Wallet connected: ', connectError:'Could not connect. Open WalletConnect again and select one account on Polygon.', changed:'Wallet changed. Reconnect to continue.', disconnected:'Wallet disconnected.',
       badUri:'The link must be an http or https address of at most 512 bytes.', noProfile:'This wallet has no registered profile. Register one first.', recorded:'This wallet already recorded this hash.', submitted:'Request submitted. Check the hash again after confirmation. Transaction: ',
-      unresolved:'The outcome is unknown or still pending. Check the hash later; no second request was sent.', rejected:'Request rejected in the wallet.', error:'Could not complete this step. Check the wallet, network and file.', locksUnavailable:'This browser cannot safely perform this action. Open the HTTPS site in an updated browser and try again.' },
+      failed:'The previous transaction failed on chain. You can review and confirm again.', unresolved:'The outcome is unknown or still pending. Check the hash later; no second request was sent.', rejected:'Request rejected in the wallet.', error:'Could not complete this step. Check the wallet, network and file.', locksUnavailable:'This browser cannot safely perform this action. Open the HTTPS site in an updated browser and try again.' },
     ru: { title:'Хеш документа', home:'Главная', verify:'Проверить', profile:'Профиль',
       checkTitle:'Проверить документ', checkIntro:'Выберите файл, чтобы увидеть, какие кошельки записали его SHA-256. Файл остаётся в вашем браузере. Кошелёк не нужен.', file:'Файл', checkBtn:'Проверить хеш',
       recordTitle:'Записать хеш документа', recordIntro:'Зарегистрированный профиль может один раз записать SHA-256 файла. Это доказывает, что кошелёк записал хеш в этот момент; это не квалифицированная электронная подпись. Запись публична и постоянна.',
@@ -18,7 +18,7 @@
       hashing:'Считаем SHA-256…', checking:'Читаем реестр…', hashLabel:'SHA-256: ', none:'Ни один кошелёк не записал этот хеш в утверждённом реестре.', found:'Записал: ', at:'в', link:'Ссылка',
       checkError:'Не удалось прочитать реестр. Попробуйте позже.', connecting:'Проверяем кошелёк и реестр…', ready:'Кошелёк подключён: ', connectError:'Не удалось подключиться. Откройте WalletConnect снова и выберите один аккаунт в сети Polygon.', changed:'Кошелёк изменился. Подключите его снова.', disconnected:'Кошелёк отключён.',
       badUri:'Ссылка должна быть адресом http или https до 512 байт.', noProfile:'У этого кошелька нет зарегистрированного профиля. Сначала зарегистрируйте профиль.', recorded:'Этот кошелёк уже записал этот хеш.', submitted:'Запрос отправлен. Проверьте хеш после подтверждения. Транзакция: ',
-      unresolved:'Результат неизвестен или запрос ещё обрабатывается. Проверьте хеш позже; повторный запрос не отправлен.', rejected:'Запрос отклонён в кошельке.', error:'Не удалось выполнить действие. Проверьте кошелёк, сеть и файл.', locksUnavailable:'Этот браузер не может безопасно выполнить действие. Откройте сайт по HTTPS в обновлённом браузере и попробуйте снова.' }
+      failed:'Предыдущая транзакция не прошла в сети. Можно проверить запись и подтвердить снова.', unresolved:'Результат неизвестен или запрос ещё обрабатывается. Проверьте хеш позже; повторный запрос не отправлен.', rejected:'Запрос отклонён в кошельке.', error:'Не удалось выполнить действие. Проверьте кошелёк, сеть и файл.', locksUnavailable:'Этот браузер не может безопасно выполнить действие. Откройте сайт по HTTPS в обновлённом браузере и попробуйте снова.' }
   };
   window.ODPLocale?.mountPage('document-07', copy, initializeWorkflow);
 })(function (i18n) {
@@ -113,7 +113,7 @@
     try {
       const result = await ODPV07Document.record({ ...reviewed, wallet: current.wallet, ethereum: current.eth, reader: current.reader, anchor: current.anchor, abi: current.abi, ethers, storage: localStorage, locks: navigator.locks });
       status(result.state, result.state === 'submitted' ? result.hash : '');
-      if (result.state !== 'rejected') $('record').hidden = true;
+      if (result.state !== 'rejected' && result.state !== 'failed') $('record').hidden = true;
     } catch (_) { status('error'); }
     finally { busy = false; closeReview(); render(); }
   });

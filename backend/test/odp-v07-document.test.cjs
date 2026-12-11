@@ -49,3 +49,28 @@ test('wallet rejection clears the journal so the user can retry', async () => {
   assert.equal((await D.record(a)).state, 'rejected');
   assert.equal(a.storage.getItem('odp-v07-document:' + D.ANCHOR + ':' + wallet + ':' + hash), null);
 });
+
+function failedFixture(over = {}) {
+  const a = setup(), plan = D.prepare({ hash, uri: '', abi, ethers }), txHash = '0x' + 'c'.repeat(64);
+  const key = 'odp-v07-document:' + D.ANCHOR + ':' + wallet + ':' + hash;
+  a.storage.setItem(key, JSON.stringify({ version: 1, wallet, anchor: D.ANCHOR, hash, state: 'submitted', txHash }));
+  const base = request => async ({ method, params }) => {
+    if (method === 'eth_getTransactionByHash') return { hash: txHash, from: wallet, to: D.ANCHOR, input: plan.data, ...over.tx };
+    if (method === 'eth_getTransactionReceipt') return over.receipt === null ? null : { transactionHash: txHash, status: '0x0', blockNumber: '0x10', ...over.receipt };
+    if (method === 'eth_getBlockByNumber') return { number: over.finalized || '0x20' };
+    return request({ method, params });
+  };
+  a.ethereum = { request: base(a.ethereum.request) };
+  return a;
+}
+test('a finalized failed transaction frees the journal; the next confirmation can send again', async () => {
+  const a = failedFixture();
+  assert.equal((await D.record(a)).state, 'failed'); assert.equal(a.sent.length, 0);
+  assert.equal((await D.record(a)).state, 'submitted'); assert.equal(a.sent.length, 1);
+});
+test('unknown, pending, unfinalized, successful or mismatched transactions stay blocked', async () => {
+  for (const over of [{ receipt: null }, { finalized: '0x5' }, { receipt: { status: '0x1' } }, { tx: { to: '0x' + '2'.repeat(40) } }, { tx: { input: '0x00' } }, { tx: { from: '0x' + '3'.repeat(40) } }]) {
+    const a = failedFixture(over);
+    assert.equal((await D.record(a)).state, 'unresolved'); assert.equal(a.sent.length, 0);
+  }
+});

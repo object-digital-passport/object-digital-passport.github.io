@@ -66,6 +66,23 @@
       }
     };
   }
+  /** True only if the journalled transaction is this very call, from this wallet, and failed in a finalized block. */
+  async function failedFinalized(ethereum, raw, wallet, plan) {
+    let journal;
+    try { journal = JSON.parse(raw); } catch (_) { return false; }
+    if (!journal || journal.state !== "submitted" || !HASH.test(journal.txHash || "")) return false;
+    try {
+      const [tx, receipt, finalized] = await Promise.all([
+        ethereum.request({ method: "eth_getTransactionByHash", params: [journal.txHash] }),
+        ethereum.request({ method: "eth_getTransactionReceipt", params: [journal.txHash] }),
+        ethereum.request({ method: "eth_getBlockByNumber", params: ["finalized", false] })
+      ]);
+      const same = a => String(a || "").toLowerCase();
+      return !!(tx && receipt && finalized && same(tx.hash) === journal.txHash && same(tx.from) === wallet.toLowerCase() && same(tx.to) === ANCHOR &&
+        same(tx.input) === plan.data.toLowerCase() && same(receipt.transactionHash) === journal.txHash && receipt.status === "0x0" &&
+        /^0x[0-9a-f]+$/i.test(receipt.blockNumber || "") && Number(receipt.blockNumber) <= Number(finalized.number));
+    } catch (_) { return false; }
+  }
   /** The lock and persistent journal prevent a second prompt after an uncertain hand-off. EOA wallets only. */
   async function record({ hash, uri, wallet, ethereum, reader, anchor, storage, locks, abi, ethers }) {
     if (!ethers || !ethers.utils.isAddress(wallet) || !ethereum || !reader || !anchor || !storage || !locks || typeof locks.request !== "function") throw new Error("Anchor prerequisites unavailable");
@@ -78,7 +95,12 @@
       if (!(await reader.readProfileByWallet(wallet)).profile) return { state: "noProfile" };
       const current = await anchor.get(wallet, hash);
       if (current.attested) return { state: "recorded", attestation: current };
-      if (existing !== null) return { state: "unresolved" };
+      if (existing !== null) {
+        // Only a finalized, matching, failed receipt frees the journal; unknown or pending stays blocked.
+        if (!(await failedFinalized(ethereum, existing, wallet, plan))) return { state: "unresolved" };
+        try { storage.removeItem(key); } catch (_) { throw new Error("Anchor journal unavailable"); }
+        return { state: "failed" };
+      }
       async function checkWallet() {
         const [chain, accounts] = await Promise.all([ethereum.request({ method: "eth_chainId" }), ethereum.request({ method: "eth_accounts" })]);
         if (Number(chain) !== CHAIN_ID || !Array.isArray(accounts) || accounts.length !== 1 || String(accounts[0]).toLowerCase() !== normalized) throw new Error("Wallet account or network changed");
