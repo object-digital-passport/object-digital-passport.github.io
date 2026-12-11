@@ -74,9 +74,13 @@
         return { registered: true, wallet: wallet.toLowerCase(), profileId, passports: [...page.result], total, offset, blockNumber: blockTag };
       },
       /** Current locations plus who may change them, read at one finalized block. */
-      async locations(passportId) {
-        if (!PASSPORT.test(passportId || "")) throw new Error("Invalid passport ID");
-        const blockTag = await finalizedBlock(provider), options = { blockTag };
+      async locations(passportId, tag = "finalized") {
+        if (!PASSPORT.test(passportId || "") || (tag !== "finalized" && tag !== "latest")) throw new Error("Invalid passport ID");
+        // "latest" is only for the last check before a send: an update mined but not yet finalized must not be overwritten.
+        let blockTag;
+        if (tag === "latest") { const head = await provider.getBlock("latest"); blockTag = head && head.number; if (!Number.isSafeInteger(blockTag)) throw new Error("Latest block unavailable"); }
+        else blockTag = await finalizedBlock(provider);
+        const options = { blockTag };
         if (!(await registry.passportExists(passportId, options))) return { exists: false, blockNumber: blockTag };
         const header = await registry.getPassportHeader(passportId, options);
         if (header.passportId !== passportId || !ethers.utils.isAddress(header.creator)) throw new Error("Passport record mismatch");
@@ -154,6 +158,8 @@
       const tx = { from: wallet, to: plan.to, data: plan.data, value: "0x0" };
       await ethereum.request({ method: "eth_estimateGas", params: [tx] });
       await checkWallet();
+      const latest = await client.locations(passportId, "latest");
+      if (!latest.exists || latest.dataUrl !== base.dataUrl || latest.imageUrl !== base.imageUrl) return { state: "changedOnChain" };
       const journal = JSON.stringify({ version: 1, wallet: normalized, hosting: HOSTING, passportId, state: "before-wallet", at: now });
       try {
         storage.setItem(key, journal);

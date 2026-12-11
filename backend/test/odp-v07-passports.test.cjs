@@ -26,7 +26,7 @@ test('prepare encodes updateLocations for the pinned hosting contract', () => {
 const REG_HASH = '0x9da6429fcf47e638377081bab80189877574ef33a6d1468dd4ac466bbc5ea7ec', HOST_HASH = '0x5ddf7544a8a61d7105da871eb5aac35a999629af421142f5ed8581ceb842941a';
 function chain({ passports = [], profile = ME, missing = false, exists = true, delegation = { agent: zero, expiresAt: 0 }, places = { dataUrl: '', imageUrl: '', updatedAt: 0 }, hashes = [REG_HASH, HOST_HASH] } = {}) {
   const calls = [];
-  const provider = { getNetwork: async () => ({ chainId: 137 }), getCode: async a => a.toLowerCase() === '0x3281492981dcd492cc2f7c17398134e1d3b5ca1f' ? 'reg' : 'host', send: async () => ({ number: '0x20' }), getBlock: async () => ({ timestamp: 1000 }) };
+  const provider = { getNetwork: async () => ({ chainId: 137 }), getCode: async a => a.toLowerCase() === '0x3281492981dcd492cc2f7c17398134e1d3b5ca1f' ? 'reg' : 'host', send: async () => ({ number: '0x20' }), getBlock: async () => ({ timestamp: 1000, number: 33 }) };
   class Contract {
     constructor(address) { this.address = address.toLowerCase(); }
     odpRegistry = async () => '0x3281492981dCD492cc2f7c17398134e1D3b5cA1f';
@@ -38,7 +38,7 @@ function chain({ passports = [], profile = ME, missing = false, exists = true, d
     getPassportsByCreatorPaged = async (w, offset, limit) => { calls.push(['page', w, offset, limit]); return { result: passports.slice(offset, offset + limit), total: passports.length }; };
     passportExists = async () => exists;
     getPassportHeader = async id => ({ passportId: id, creator: issuer });
-    getLocations = async () => places;
+    getLocations = async (_id, options) => { calls.push(['locations', options.blockTag]); return places; };
     getPublishingDelegation = async () => delegation;
   }
   const fakeEthers = { utils: { keccak256: code => code === 'reg' ? hashes[0] : hashes[1], Interface: ethers.utils.Interface, isAddress: ethers.utils.isAddress }, Contract };
@@ -76,7 +76,7 @@ test('locations tell who may edit: the issuer, or an unexpired publishing agent'
   await assert.rejects((await openWith(chain())).locations('nope'), /Invalid passport ID/);
 });
 
-function setup({ who = issuer, current = { dataUrl: '', imageUrl: '' }, sendError, code = '0x', exists = true } = {}) {
+function setup({ latest, who = issuer, current = { dataUrl: '', imageUrl: '' }, sendError, code = '0x', exists = true } = {}) {
   const mem = new Map(), sent = [], receipts = {};
   const storage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) };
   const ethereum = { request: async ({ method, params }) => {
@@ -88,7 +88,7 @@ function setup({ who = issuer, current = { dataUrl: '', imageUrl: '' }, sendErro
     if (method === 'eth_getTransactionReceipt') return receipts[params[0]] ?? null;
     if (method === 'eth_sendTransaction') { if (sendError) throw sendError; sent.push(params[0]); return '0x' + 'c'.repeat(64); }
   } };
-  const client = { locations: async () => ({ exists, issuer, ...current, agent: zero, agentExpiresAt: 0, blockTime: 1 }) };
+  const client = { locations: async (_id, tag) => ({ exists, issuer, ...(tag === 'latest' && latest ? latest : current), agent: zero, agentExpiresAt: 0, blockTime: 1 }) };
   return { sent, storage, ethereum, client, receipts, wallet: who, abi: hostingAbi, ethers, passportId: ID, dataUrl: 'https://example.org/p.json', imageUrl: '', base: { dataUrl: current.dataUrl, imageUrl: current.imageUrl }, locks: { request: async (_k, _o, fn) => fn({}) } };
 }
 test('send stops before the wallet for a missing passport, a stranger or no change', async () => {
@@ -106,6 +106,15 @@ test('send refuses when either link changed on chain since the reviewed pair', a
   assert.equal(a.sent.length, 0);
   assert.equal((await P.send({ ...a, base: { dataUrl: '', imageUrl: 'ar://agent-update' } })).state, 'submitted');
   await assert.rejects(P.send({ ...setup(), base: undefined }), /prerequisites/);
+});
+test('send compares against the latest mined links, not only the finalized ones', async () => {
+  const a = setup({ latest: { dataUrl: '', imageUrl: 'ar://mined-not-finalized' } }); // finalized still shows the old pair
+  assert.equal((await P.send(a)).state, 'changedOnChain'); assert.equal(a.sent.length, 0);
+  assert.equal(a.storage.getItem('odp-v07-hosting:' + P.HOSTING + ':' + issuer + ':' + ID), null); // nothing journalled
+  const c = chain(), client = await openWith(c);
+  await client.locations(ID); await client.locations(ID, 'latest');
+  assert.deepEqual(c.calls.filter(x => x[0] === 'locations'), [['locations', 32], ['locations', 33]]);
+  await assert.rejects(client.locations(ID, 'pending'), /Invalid/);
 });
 test('send submits once, then stays blocked until finalized; a rejection frees it', async () => {
   const a = setup(), r = await P.send(a);
