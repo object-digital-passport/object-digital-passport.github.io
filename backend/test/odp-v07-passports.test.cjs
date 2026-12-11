@@ -89,7 +89,7 @@ function setup({ who = issuer, current = { dataUrl: '', imageUrl: '' }, sendErro
     if (method === 'eth_sendTransaction') { if (sendError) throw sendError; sent.push(params[0]); return '0x' + 'c'.repeat(64); }
   } };
   const client = { locations: async () => ({ exists, issuer, ...current, agent: zero, agentExpiresAt: 0, blockTime: 1 }) };
-  return { sent, storage, ethereum, client, receipts, wallet: who, abi: hostingAbi, ethers, passportId: ID, dataUrl: 'https://example.org/p.json', imageUrl: '', locks: { request: async (_k, _o, fn) => fn({}) } };
+  return { sent, storage, ethereum, client, receipts, wallet: who, abi: hostingAbi, ethers, passportId: ID, dataUrl: 'https://example.org/p.json', imageUrl: '', base: { dataUrl: current.dataUrl, imageUrl: current.imageUrl }, locks: { request: async (_k, _o, fn) => fn({}) } };
 }
 test('send stops before the wallet for a missing passport, a stranger or no change', async () => {
   assert.equal((await P.send(setup({ exists: false }))).state, 'noSuchPassport');
@@ -98,6 +98,14 @@ test('send stops before the wallet for a missing passport, a stranger or no chan
   await assert.rejects(P.send(setup({ code: '0x60' })), /externally owned/);
   await assert.rejects(P.send({ ...setup(), dataUrl: 'http://x.org' }), /Invalid/);
   for (const a of [setup({ exists: false }), setup({ who: stranger })]) assert.equal(a.sent.length, 0);
+});
+test('send refuses when either link changed on chain since the reviewed pair', async () => {
+  const a = setup({ current: { dataUrl: '', imageUrl: 'ar://agent-update' } });
+  assert.equal((await P.send({ ...a, base: { dataUrl: '', imageUrl: '' } })).state, 'changedOnChain');
+  assert.equal((await P.send({ ...a, base: { dataUrl: 'https://old.example/p.json', imageUrl: 'ar://agent-update' } })).state, 'changedOnChain');
+  assert.equal(a.sent.length, 0);
+  assert.equal((await P.send({ ...a, base: { dataUrl: '', imageUrl: 'ar://agent-update' } })).state, 'submitted');
+  await assert.rejects(P.send({ ...setup(), base: undefined }), /prerequisites/);
 });
 test('send submits once, then stays blocked until finalized; a rejection frees it', async () => {
   const a = setup(), r = await P.send(a);

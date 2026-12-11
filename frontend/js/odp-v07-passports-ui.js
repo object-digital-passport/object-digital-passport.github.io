@@ -13,7 +13,7 @@
       connecting:'Checking wallet and registry…', ready:'Wallet connected: ', connectError:'Could not connect. Open WalletConnect again and select one account on Polygon.', changed:'Wallet changed. Reconnect to continue.', disconnected:'Wallet disconnected.',
       canEdit:'This wallet can change these links.', notAllowed:'This wallet is not the issuer or its active publishing agent, so it cannot change these links.',
       review:'Review', confirmTitle:'Confirm the action', agree:'I understand that this public record is written to the registry.', send:'Confirm in wallet', back:'Back',
-      badUrl:'Each address must start with https://, ipfs:// or ar://, with single spaces between addresses and no user name or password.', tooLong:'A field is longer than 512 bytes.', unchanged:'Nothing to change: these are the current links.',
+      badUrl:'Each address must start with https://, ipfs:// or ar://, with single spaces between addresses and no user name or password.', tooLong:'A field is longer than 512 bytes.', changedOnChain:'These links changed on chain after you loaded them. Show the links again and review your edit.', unchanged:'Nothing to change: these are the current links.',
       submitted:'Request submitted. Show the links again after confirmation. Transaction: ', unresolved:'The outcome is unknown or still pending. No second request was sent. Check your wallet history and pending transactions; if nothing was sent, clear the attempt to try again.', rejected:'Request rejected in the wallet.', error:'Could not complete this step. Check the wallet, network and passport ID.', locksUnavailable:'This browser cannot safely perform this action. Open the HTTPS site in an updated browser and try again.',
       forget:'I checked my wallet: clear the unknown attempt', stale:'This attempt changed in another tab. Review it again before clearing anything.', forgotten:'The unknown attempt was cleared. You can review and send again.' },
     ru: { title:'Мои паспорта', home:'Главная', verify:'Проверить', profile:'Профиль',
@@ -28,7 +28,7 @@
       connecting:'Проверяем кошелёк и реестр…', ready:'Кошелёк подключён: ', connectError:'Не удалось подключиться. Откройте WalletConnect снова и выберите один аккаунт в сети Polygon.', changed:'Кошелёк изменился. Подключите его снова.', disconnected:'Кошелёк отключён.',
       canEdit:'Этот кошелёк может менять эти ссылки.', notAllowed:'Этот кошелёк не эмитент и не действующий агент публикации, поэтому менять ссылки не может.',
       review:'Проверить', confirmTitle:'Подтвердить действие', agree:'Я понимаю, что эта публичная запись попадёт в реестр.', send:'Подтвердить в кошельке', back:'Назад',
-      badUrl:'Каждый адрес должен начинаться с https://, ipfs:// или ar://, адреса разделяются одним пробелом, без имени пользователя и пароля.', tooLong:'Поле длиннее 512 байт.', unchanged:'Менять нечего: это текущие ссылки.',
+      badUrl:'Каждый адрес должен начинаться с https://, ipfs:// или ar://, адреса разделяются одним пробелом, без имени пользователя и пароля.', tooLong:'Поле длиннее 512 байт.', changedOnChain:'Эти ссылки изменились в блокчейне после загрузки. Покажите ссылки снова и проверьте правку.', unchanged:'Менять нечего: это текущие ссылки.',
       submitted:'Запрос отправлен. Покажите ссылки снова после подтверждения. Транзакция: ', unresolved:'Результат неизвестен или запрос ещё обрабатывается. Повторный запрос не отправлен. Проверьте историю и ожидающие транзакции в кошельке; если ничего не отправлено, сбросьте попытку, чтобы повторить.', rejected:'Запрос отклонён в кошельке.', error:'Не удалось выполнить действие. Проверьте кошелёк, сеть и номер паспорта.', locksUnavailable:'Этот браузер не может безопасно выполнить действие. Откройте сайт по HTTPS в обновлённом браузере и попробуйте снова.',
       forget:'Я проверил кошелёк: сбросить неизвестную попытку', stale:'Эта попытка изменилась в другой вкладке. Проверьте её заново, прежде чем что-то сбрасывать.', forgotten:'Неизвестная попытка сброшена. Можно проверить и отправить снова.' }
   };
@@ -167,7 +167,7 @@
     const problem = P.checkLocation(dataUrl) || P.checkLocation(imageUrl);
     if (problem) { status(problem); closeReview(); return; }
     if (dataUrl === loaded.dataUrl && imageUrl === loaded.imageUrl) { status('unchanged'); closeReview(); return; }
-    reviewed = { dataUrl, imageUrl };
+    reviewed = { dataUrl, imageUrl, base: { dataUrl: loaded.dataUrl, imageUrl: loaded.imageUrl } };
     const hosts = [...new Set([...P.hosts(dataUrl), ...P.hosts(imageUrl)])];
     $('summary').textContent = loaded.passportId + '\n' + t('fileLinks') + show(dataUrl) + '\n' + t('imageLinks') + show(imageUrl) + (hosts.length ? '\n' + t('hostsLabel') + hosts.join(', ') : '') + '\n' + current.wallet;
     $('confirm').checked = false; $('confirmation').hidden = false; $('confirmation').querySelector('h2').focus(); status('ready', current.wallet);

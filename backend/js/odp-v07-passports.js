@@ -125,8 +125,9 @@
     });
   }
   /** Lock and persistent journal prevent a second prompt after an uncertain hand-off. EOA wallets only. */
-  async function send({ passportId, dataUrl, imageUrl, wallet, ethereum, client, storage, locks, abi, ethers, now = Date.now() }) {
+  async function send({ passportId, dataUrl, imageUrl, base, wallet, ethereum, client, storage, locks, abi, ethers, now = Date.now() }) {
     if (!ethers || !ethers.utils.isAddress(wallet) || !ethereum || !client || !storage || !locks || typeof locks.request !== "function") throw new Error("Locations prerequisites unavailable");
+    if (!base || typeof base.dataUrl !== "string" || typeof base.imageUrl !== "string") throw new Error("Locations prerequisites unavailable");
     const normalized = wallet.toLowerCase(), key = journalKey(wallet, passportId);
     return locks.request(key, { ifAvailable: true }, async lock => {
       if (!lock) throw new Error("Locations operation already in progress");
@@ -140,6 +141,8 @@
       const info = await client.locations(passportId);
       if (!info.exists) return { state: "noSuchPassport" };
       if (!canEdit(info, wallet)) return { state: "notAllowed" };
+      // updateLocations replaces both fields: refuse if either differs from the pair the user reviewed, so nobody else's update is overwritten.
+      if (info.dataUrl !== base.dataUrl || info.imageUrl !== base.imageUrl) return { state: "changedOnChain" };
       if (info.dataUrl === dataUrl && info.imageUrl === imageUrl) return { state: "unchanged" };
       async function checkWallet() {
         const [chain, accounts] = await Promise.all([ethereum.request({ method: "eth_chainId" }), ethereum.request({ method: "eth_accounts" })]);

@@ -17,7 +17,7 @@ async function setup(page: Page, { who = WALLET } = {}) {
           return {registered:true,wallet:'${WALLET}',passports:ids.slice(offset,offset+25),total:30,offset,blockNumber:32}; },
         locations: async passportId => { if (passportId.endsWith('999')) return {exists:false};
           if (passportId.endsWith('002')) return {exists:true,passportId,issuer:'0x'+'9'.repeat(40),dataUrl:'',imageUrl:'',updatedAt:0,agent:zero,agentExpiresAt:0,blockTime:1,blockNumber:32};
-          return {exists:true,passportId,issuer:'${WALLET}',dataUrl:'https://files.example.org/p.json ipfs://bafy',imageUrl:'',updatedAt:0,agent:zero,agentExpiresAt:0,blockTime:1,blockNumber:32}; } };
+          return {exists:true,passportId,issuer:'${WALLET}',dataUrl:'https://files.example.org/p.json ipfs://bafy',imageUrl:window.__drift?'ar://agent':'',updatedAt:0,agent:zero,agentExpiresAt:0,blockTime:1,blockNumber:32}; } };
       window.ODPV07Passports = Object.freeze({...window.ODPV07Passports, open: async () => client}); })();` });
   });
   await page.addInitScript(({ who, hash }) => {
@@ -144,4 +144,19 @@ test('Edit links on a listed passport loads its hosting links', async ({ page })
   await page.locator('#listResult li').first().getByRole('button', { name: 'Edit links' }).click();
   await expect(page.locator('#passportId')).toHaveValue(id(1));
   await expect(page.locator('#locResult')).toContainText('Hosts: files.example.org');
+});
+
+test('an edit is refused when the links changed on chain after they were loaded', async ({ page }) => {
+  await setup(page);
+  await page.goto('/passports-07.html');
+  await page.locator('#passportId').fill(id(1));
+  await page.getByRole('button', { name: 'Show links' }).click();
+  await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
+  await page.locator('#dataUrl').fill('https://new.example.net/p.json');
+  await page.getByRole('button', { name: 'Review' }).click();
+  await page.evaluate(() => { (window as any).__drift = true; }); // an agent changes the image link meanwhile
+  await page.getByLabel('I understand that this public record is written to the registry.').check();
+  await page.getByRole('button', { name: 'Confirm in wallet' }).click();
+  await expect(page.locator('#status')).toContainText('changed on chain after you loaded them');
+  expect(await page.evaluate(() => (window as any).sent.length)).toBe(0);
 });
