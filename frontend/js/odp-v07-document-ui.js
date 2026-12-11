@@ -94,9 +94,12 @@
     if (!current || busy || !$('recordFile').files[0]) { $('recordFile').reportValidity(); return; }
     try { ODPV07Document.normalizeUri($('uri').value); } catch (_) { status('badUri'); $('uri').focus(); return; }
     busy = true; status('hashing');
+    // Snapshot the inputs: the person may pick another file or edit the link while hashing.
+    const session = current, file = $('recordFile').files[0], uri = $('uri').value.trim();
     try {
-      fileHash = await sha($('recordFile').files[0]);
-      reviewed = { hash: fileHash, uri: $('uri').value.trim() };
+      fileHash = await sha(file);
+      if (current !== session || $('recordFile').files[0] !== file || $('uri').value.trim() !== uri) { if (current) status('ready', current.wallet); return; }
+      reviewed = { hash: fileHash, uri };
       $('summary').textContent = t('hashLabel') + fileHash + '\n' + current.wallet + (reviewed.uri ? '\n' + reviewed.uri : '');
       $('confirm').checked = false; $('confirmation').hidden = false; $('confirmation').querySelector('h2').focus(); status('ready', current.wallet);
     } catch (_) { status('error'); } finally { busy = false; render(); }
