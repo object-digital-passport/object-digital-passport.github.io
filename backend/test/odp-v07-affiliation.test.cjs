@@ -43,14 +43,15 @@ test('propose sends once, then stays blocked until the transaction is finalized'
   a.relations.pending = async () => true; // the proposal is on chain now
   assert.equal((await A.send({ ...a, action: 'propose', target: OTHER })).state, 'alreadyPending'); assert.equal(a.sent.length, 1);
 });
-test('a journal that never got a transaction hash is released after an hour', async () => {
+test('a journal without a transaction hash stays blocked until the user forgets it', async () => {
   const a = setup({ parent: 'P-222-222-222-222' }), t0 = 1_000_000;
-  assert.equal((await A.send({ ...a, action: 'leave', now: t0 })).state, 'submitted');
   const key = 'odp-v07-affiliation:' + A.RELATIONS + ':' + wallet + ':leave:';
   a.storage.setItem(key, JSON.stringify({ state: 'before-wallet', at: t0 }));
-  assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 1000 })).state, 'unresolved');
-  assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 3_700_000 })).state, 'submitted');
-  assert.equal(a.sent.length, 2);
+  assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 86_400_000 })).state, 'unresolved');
+  assert.equal(a.sent.length, 0);
+  A.forget({ action: 'leave', wallet, storage: a.storage });
+  assert.equal((await A.send({ ...a, action: 'leave', now: t0 + 86_400_000 })).state, 'submitted');
+  assert.equal(a.sent.length, 1);
 });
 test('preconditions stop before the wallet', async () => {
   const cases = [
@@ -78,22 +79,29 @@ function fakeChain(data) {
     getAffiliationAudit = async () => ({ activeParent: data.parent, joinedAt: 5, detachedAt: 0, lastDetachedFromParent: '' });
     getAffiliatedChildrenPaged = async (_id, offset) => ({ result: data.children.slice(offset, offset + 50), total: data.children.length });
     isAffiliationPending = async () => data.pending;
+    getCreator = async id => ({ creatorId: data.unregistered ? '' : id });
   }
   return { provider, fakeEthers: { utils: { keccak256: () => A.RUNTIME_HASH }, Contract } };
 }
 test('audit reads parent, history and children from one finalized block', async () => {
   const kids = Array.from({ length: 60 }, (_, i) => 'M-' + String(100 + i) + '-000-000-000');
   const { provider, fakeEthers } = fakeChain({ parent: OTHER, children: kids, pending: true });
-  const client = await A.open(provider, abi, fakeEthers), r = await client.audit(ME);
+  const client = await A.open(provider, abi, fakeEthers, abi), r = await client.audit(ME);
   assert.equal(r.parent, OTHER); assert.equal(r.children.length, 60); assert.equal(r.joinedAt, 5); assert.equal(r.blockNumber, 32);
   assert.equal(await client.pending(OTHER, ME), true);
+  assert.equal(r.registered, true);
   await assert.rejects(client.audit('C-111-111-111-111'), /Invalid/);
-  const bad = await A.open(provider, abi, { ...fakeEthers, utils: { keccak256: () => '0x' + '0'.repeat(64) } }).catch(e => e);
+  const bad = await A.open(provider, abi, { ...fakeEthers, utils: { keccak256: () => '0x' + '0'.repeat(64) } }, abi).catch(e => e);
   assert.match(String(bad), /does not match/);
 });
 test('audit rejects malformed or oversized records', async () => {
   const { provider, fakeEthers } = fakeChain({ parent: 'nonsense', children: [], pending: false });
-  await assert.rejects((await A.open(provider, abi, fakeEthers)).audit(ME), /Invalid relation record/);
+  await assert.rejects((await A.open(provider, abi, fakeEthers, abi)).audit(ME), /Invalid relation record/);
   const big = fakeChain({ parent: '', children: Array.from({ length: 101 }, (_, i) => 'M-' + String(100 + i) + '-000-000-000'), pending: false });
-  await assert.rejects((await A.open(big.provider, abi, big.fakeEthers)).audit(ME), /Invalid relation record/);
+  await assert.rejects((await A.open(big.provider, abi, big.fakeEthers, abi)).audit(ME), /Invalid relation record/);
+});
+test('audit reports an unregistered ID instead of an empty affiliation', async () => {
+  const { provider, fakeEthers } = fakeChain({ parent: '', children: [], pending: false, unregistered: true });
+  const r = await (await A.open(provider, abi, fakeEthers, abi)).audit(ME);
+  assert.deepEqual(r, { id: ME, registered: false, blockNumber: 32 });
 });

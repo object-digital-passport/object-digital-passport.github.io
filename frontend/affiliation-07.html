@@ -26,6 +26,7 @@
 <form id="manage" hidden><label for="action" data-copy="action">Action</label><select id="action"><option value="propose" data-copy="propose">Ask a parent to link me (propose)</option><option value="cancel" data-copy="cancel">Withdraw my request</option><option value="confirm" data-copy="confirm">Confirm a child</option><option value="detach" data-copy="detach">Remove a child</option><option value="leave" data-copy="leave">Leave my parent</option></select>
 <div id="targetGroup"><label for="target" id="targetLabel" data-copy="targetParent">Parent profile ID</label><input id="target" autocomplete="off" spellcheck="false" placeholder="P-123-456-789-012"></div>
 <button type="button" class="btn" id="review" data-copy="review">Review</button>
+<button type="button" class="btn btn-sec" id="forget" hidden data-copy="forget">I checked my wallet: clear the unknown attempt</button>
 <section id="confirmation" hidden><h2 tabindex="-1" data-copy="confirmTitle">Confirm the action</h2><p id="summary"></p>
 <label><input id="confirm" type="checkbox"> <span data-copy="agree">I understand that this public record is written to the registry.</span></label><button type="submit" class="btn" data-copy="send">Confirm in wallet</button><button type="button" class="btn btn-sec" id="back" data-copy="back">Back</button></section></form>
 </div></section></main><script src="js/odp-v07-affiliation-ui.js?v=1"></script>

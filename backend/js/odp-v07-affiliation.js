@@ -11,7 +11,6 @@
   const ID = /^[BPM]-(?:[0-9]{3}-){3}[0-9]{3}$/;
   const TX = /^0x[0-9a-f]{64}$/i;
   const PAGE = 50, MAX_CHILDREN = 100; // SPEC: at most 100 active children per parent
-  const ABANDON_MS = 3600000; // a journal that never got a transaction hash is released after an hour
   const ACTIONS = {
     propose: { method: "proposeAffiliation", arg: "parentId" },
     cancel: { method: "cancelAffiliationRequest", arg: "parentId" },
@@ -27,13 +26,14 @@
     return number;
   }
   /** Read-only client; refuses a contract whose runtime code or registry link differs from the approved deployment. */
-  async function open(provider, abi, ethers) {
-    if (!provider || !Array.isArray(abi) || !ethers) throw new Error("Invalid relations configuration");
+  async function open(provider, abi, ethers, registryAbi) {
+    if (!provider || !Array.isArray(abi) || !Array.isArray(registryAbi) || !ethers) throw new Error("Invalid relations configuration");
     if (Number((await provider.getNetwork()).chainId) !== CHAIN_ID) throw new Error("Wrong network");
     const first = await finalizedBlock(provider), code = await provider.getCode(RELATIONS, first);
     if (!code || code === "0x" || ethers.utils.keccak256(code).toLowerCase() !== RUNTIME_HASH) throw new Error("Relations code does not match the approved deployment");
     const contract = new ethers.Contract(RELATIONS, abi, provider);
     if (String(await contract.odpRegistry({ blockTag: first })).toLowerCase() !== REGISTRY) throw new Error("Relations are not linked to the approved registry");
+    const registry = new ethers.Contract(REGISTRY, registryAbi, provider);
     const need = id => { if (!ID.test(id || "")) throw new Error("Invalid profile ID"); return id; };
     const validOrEmpty = id => { if (id !== "" && !ID.test(id)) throw new Error("Invalid relation record"); return id; };
     return {
@@ -41,6 +41,8 @@
       async audit(id) {
         need(id);
         const blockTag = await finalizedBlock(provider), options = { blockTag };
+        // An unregistered ID returns the same empty relation defaults as a profile with no links, so say so first.
+        if ((await registry.getCreator(id, options)).creatorId !== id) return { id, registered: false, blockNumber: blockTag };
         const [parent, trail] = await Promise.all([contract.getAffiliatedParent(id, options), contract.getAffiliationAudit(id, options)]);
         const children = []; let total = 0;
         for (let offset = 0; offset === 0 || (offset < total && offset < MAX_CHILDREN); offset += PAGE) {
@@ -50,7 +52,7 @@
           children.push(...page.result.map(need));
         }
         if (children.length !== total || String(trail.activeParent) !== String(parent)) throw new Error("Relation records disagree");
-        return { id, parent: validOrEmpty(parent), joinedAt: Number(trail.joinedAt), detachedAt: Number(trail.detachedAt), lastDetachedFromParent: validOrEmpty(trail.lastDetachedFromParent), children, blockNumber: blockTag };
+        return { id, registered: true, parent: validOrEmpty(parent), joinedAt: Number(trail.joinedAt), detachedAt: Number(trail.detachedAt), lastDetachedFromParent: validOrEmpty(trail.lastDetachedFromParent), children, blockNumber: blockTag };
       },
       async pending(parentId, childId) {
         need(parentId); need(childId);
@@ -87,11 +89,11 @@
     return { state: "ok", me };
   }
   /** True when the journalled transaction has a finalized receipt, whatever its outcome: the next check reads the chain afresh. */
-  async function settled(ethereum, raw, now) {
+  async function settled(ethereum, raw) {
     let journal;
     try { journal = JSON.parse(raw); } catch (_) { return false; }
     if (!journal) return false;
-    if (journal.state === "before-wallet") return Number.isSafeInteger(journal.at) && now - journal.at > ABANDON_MS;
+    // A "before-wallet" entry stays blocked: the wallet may have broadcast even though no hash came back. Only forget() releases it.
     if (journal.state !== "submitted" || !TX.test(journal.txHash || "")) return false;
     try {
       const [receipt, finalized] = await Promise.all([
@@ -101,17 +103,23 @@
       return !!(receipt && finalized && String(receipt.transactionHash).toLowerCase() === journal.txHash && /^0x[0-9a-f]+$/i.test(receipt.blockNumber || "") && Number(receipt.blockNumber) <= Number(finalized.number));
     } catch (_) { return false; }
   }
+  const journalKey = (wallet, action, target) => "odp-v07-affiliation:" + RELATIONS + ":" + wallet.toLowerCase() + ":" + action + ":" + (target || "");
+  /** Explicit recovery: the user has checked wallet history and pending transactions, so the blocked attempt is dropped. */
+  function forget({ action, target, wallet, storage }) {
+    if (!ACTIONS[action] || !/^0x[0-9a-f]{40}$/i.test(wallet || "") || !storage) throw new Error("Invalid affiliation action");
+    try { storage.removeItem(journalKey(wallet, action, target)); } catch (_) { throw new Error("Affiliation journal unavailable"); }
+  }
   /** The lock and persistent journal prevent a second prompt after an uncertain hand-off. EOA wallets only. */
   async function send({ action, target, wallet, ethereum, reader, relations, storage, locks, abi, ethers, now = Date.now() }) {
     if (!ethers || !ethers.utils.isAddress(wallet) || !ethereum || !reader || !relations || !storage || !locks || typeof locks.request !== "function") throw new Error("Affiliation prerequisites unavailable");
-    const normalized = wallet.toLowerCase(), key = "odp-v07-affiliation:" + RELATIONS + ":" + normalized + ":" + action + ":" + (target || "");
+    const normalized = wallet.toLowerCase(), key = journalKey(wallet, action, target);
     return locks.request(key, { ifAvailable: true }, async lock => {
       if (!lock) throw new Error("Affiliation operation already in progress");
       const plan = prepare({ action, target, abi, ethers });
       let existing;
       try { existing = storage.getItem(key); } catch (_) { throw new Error("Affiliation journal unavailable"); }
       if (existing !== null) {
-        if (!(await settled(ethereum, existing, now))) return { state: "unresolved" };
+        if (!(await settled(ethereum, existing))) return { state: "unresolved" };
         try { storage.removeItem(key); } catch (_) { throw new Error("Affiliation journal unavailable"); }
       }
       const verdict = await check({ action, target, wallet, reader, relations });
@@ -142,5 +150,5 @@
       return { state: "submitted", hash: txHash };
     });
   }
-  return Object.freeze({ RELATIONS, RUNTIME_HASH, ID, open, prepare, check, send });
+  return Object.freeze({ RELATIONS, RUNTIME_HASH, ID, open, prepare, check, send, forget });
 });
