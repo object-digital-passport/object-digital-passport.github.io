@@ -12,7 +12,7 @@ async function setup(page: Page, { who = WALLET } = {}) {
       (function(){ const zero='0x'+'0'.repeat(40), ids=Array.from({length:30},(_,i)=>'ODP-2026-09-'+String(i+1).padStart(9,'0'));
       window.__reads=[];
       const client={
-        list: async (owner, offset) => { window.__reads.push(['list',owner,offset]); if (owner==='B-999-999-999-999') return {registered:false};
+        list: async (owner, offset) => { window.__reads.push(['list',owner,offset]); if (offset===25 && window.__failMore) throw new Error('rpc'); if (owner==='B-999-999-999-999') return {registered:false};
           if (owner==='B-000-000-000-000') throw new Error('rpc'); if (owner==='B-111-111-111-111') return {registered:true,passports:[],total:0,offset,blockNumber:32};
           return {registered:true,wallet:'${WALLET}',passports:ids.slice(offset,offset+25),total:30,offset,blockNumber:32}; },
         locations: async passportId => { if (passportId.endsWith('999')) return {exists:false};
@@ -159,4 +159,22 @@ test('an edit is refused when the links changed on chain after they were loaded'
   await page.getByRole('button', { name: 'Confirm in wallet' }).click();
   await expect(page.locator('#status')).toContainText('changed on chain after you loaded them');
   expect(await page.evaluate(() => (window as any).sent.length)).toBe(0);
+});
+
+test('a failed next page keeps the rows already shown and a retry resumes at the same offset', async ({ page }) => {
+  await setup(page);
+  await page.goto('/passports-07.html');
+  await page.locator('#owner').fill(WALLET);
+  await page.getByRole('button', { name: 'Show passports' }).click();
+  await expect(page.locator('#listResult li')).toHaveCount(25);
+  await page.evaluate(() => { (window as any).__failMore = true; });
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.locator('#copyNote')).toContainText('Could not read the registry');
+  await expect(page.locator('#listResult li')).toHaveCount(25);
+  await expect(page.getByRole('button', { name: 'Show more' })).toBeVisible();
+  await page.evaluate(() => { (window as any).__failMore = false; });
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.locator('#listResult li')).toHaveCount(30);
+  await expect(page.locator('#copyNote')).toBeEmpty();
+  await expect(page.getByRole('button', { name: 'Show more' })).toBeHidden();
 });

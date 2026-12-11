@@ -82,16 +82,18 @@
   }
   async function loadPage(owner, offset, mine) {
     const out = $('listResult');
+    // A failed later page must not wipe the rows already shown: its error goes to the note and a retry resumes at the same offset.
+    const fail = key => { if (offset === 0) out.textContent = t(key); else $('copyNote').textContent = t(key); };
     try {
       const r = await withPublicClient(client => client.list(owner, offset));
       if (mine !== listToken) return;
-      if (!r.registered) { out.textContent = t('noSuchProfile'); return; }
+      if (!r.registered) { fail('noSuchProfile'); return; }
       if (offset === 0) { out.replaceChildren(); listing = { owner, passports: [], total: r.total }; }
       if (!listing || listing.owner !== owner) return;
       listing.passports.push(...r.passports); listing.total = r.total;
       if (!r.total) out.textContent = t('noPassports');
       else { addRows(out, r.passports); out.querySelector('.fhint')?.remove(); line(out, r.total + t('total') + r.blockNumber, 'fhint'); }
-    } catch (_) { if (mine === listToken) out.textContent = t('readError'); }
+    } catch (_) { if (mine === listToken) fail('readError'); }
     render();
   }
   // A new input invalidates a list still in flight, so an old answer never sits under a new question.
@@ -106,7 +108,7 @@
   });
   $('more').addEventListener('click', async () => {
     if (!listing || busy) return;
-    const mine = ++listToken; await loadPage(listing.owner, listing.passports.length, mine);
+    const mine = ++listToken; $('copyNote').textContent = ''; await loadPage(listing.owner, listing.passports.length, mine);
   });
 
   // ---- hosting links ----
