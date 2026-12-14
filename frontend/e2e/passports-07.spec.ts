@@ -23,12 +23,12 @@ async function setup(page: Page, { who = WALLET } = {}) {
   await page.addInitScript(({ who, hash }) => {
     localStorage.setItem('odp_locale', 'en');
     const w = window as any;
-    w.copied = null; w.sent = []; w.encoded = [];
+    w.copied = null; w.sent = []; w.encoded = []; w.who = who; w.events = {};
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { w.copied = t; } } });
     w.ethers = { utils: { isAddress: (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a), Interface: class { encodeFunctionData(m: string, a: string[]) { w.encoded.push([m, ...a]); return '0x1234'; } } },
       providers: { Web3Provider: class {}, JsonRpcProvider: class {} } };
-    w.odpWalletConnectConnect = async () => ({ on() {}, request: async ({ method, params }: any) => {
-      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [who];
+    w.odpWalletConnectConnect = async () => ({ on(event: string, fn: () => void) { w.events[event] = fn; }, request: async ({ method, params }: any) => {
+      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [w.who];
       if (method === 'eth_chainId') return '0x89';
       if (method === 'eth_getCode') return '0x';
       if (method === 'eth_estimateGas') return '0x10000';
@@ -47,6 +47,27 @@ test('a bad owner is rejected before any read', async ({ page }) => {
     await expect(page.locator('#listResult')).toContainText('Enter a profile ID');
   }
   expect(await page.evaluate(() => (window as any).__reads)).toEqual([]);
+});
+
+test('a wallet change during an uncertain send cannot expose or clear its recovery', async ({ page }) => {
+  await setup(page);
+  await page.goto('/passports-07.html');
+  await page.locator('#passportId').fill(id(1));
+  await page.getByRole('button', { name: 'Show links' }).click();
+  await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
+  await page.evaluate(() => { const w = window as any; w.hold = new Promise((_, reject) => { w.fail = () => reject(new Error('relay lost')); }); });
+  await page.locator('#dataUrl').fill('https://new.example.net/p.json');
+  await page.getByRole('button', { name: 'Review' }).click();
+  await page.getByLabel('I understand that this public record is written to the registry.').check();
+  await page.getByRole('button', { name: 'Confirm in wallet' }).click();
+  await expect(page.locator('#passportId')).toBeDisabled();
+  await page.evaluate(() => { const w = window as any; w.who = '0x' + '9'.repeat(40); w.events.accountsChanged(); w.fail(); });
+  await expect(page.locator('#passportId')).toBeEnabled();
+  const journal = await page.evaluate(() => ({ ...localStorage }));
+  await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
+  await expect(page.locator('#forget')).toBeHidden();
+  await page.locator('#forget').dispatchEvent('click');
+  expect(await page.evaluate(() => ({ ...localStorage }))).toEqual(journal);
 });
 
 test('lists passports page by page and copies a verifier link', async ({ page }) => {
@@ -195,4 +216,36 @@ test('the passport field is locked while a request is in flight, so the outcome 
   await page.evaluate(() => (window as any).release());
   await expect(page.locator('#status')).toContainText('Request submitted');
   await expect(page.locator('#passportId')).toBeEnabled();
+});
+
+test('row actions are locked while sending and recovery shows only for the passport and wallet it belongs to', async ({ page }) => {
+  await setup(page);
+  await page.goto('/passports-07.html');
+  await page.locator('#owner').fill(WALLET);
+  await page.getByRole('button', { name: 'Show passports' }).click();
+  await page.locator('#listResult li').first().getByRole('button', { name: 'Edit links' }).click();
+  await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
+  await page.evaluate(() => { const w = window as any; w.hold = new Promise((_, reject) => { w.fail = () => reject(new Error('relay lost')); }); });
+  await page.locator('#dataUrl').fill('https://new.example.net/p.json');
+  await page.getByRole('button', { name: 'Review' }).click();
+  await page.getByLabel('I understand that this public record is written to the registry.').check();
+  await page.getByRole('button', { name: 'Confirm in wallet' }).click();
+  await expect(page.locator('#listResult li').nth(2).getByRole('button', { name: 'Edit links' })).toBeDisabled();
+  await page.locator('#listResult li').nth(2).getByRole('button', { name: 'Edit links' }).dispatchEvent('click');
+  await expect(page.locator('#passportId')).toHaveValue(id(1));
+  await page.evaluate(() => (window as any).fail());
+  await expect(page.locator('#status')).toContainText('outcome is unknown');
+  await expect(page.getByRole('button', { name: 'I checked my wallet' })).toBeVisible();
+  await page.locator('#listResult li').nth(2).getByRole('button', { name: 'Edit links' }).click(); // another passport
+  await expect(page.locator('#passportId')).toHaveValue(id(3));
+  await expect(page.locator('#locResult')).toContainText('Hosts:');
+  await expect(page.getByRole('button', { name: 'I checked my wallet' })).toBeHidden();
+  const journal = await page.evaluate(() => ({ ...localStorage }));
+  await page.locator('#forget').dispatchEvent('click');
+  expect(await page.evaluate(() => ({ ...localStorage }))).toEqual(journal);
+  await page.locator('#listResult li').first().getByRole('button', { name: 'Edit links' }).click(); // back to the first
+  await expect(page.locator('#passportId')).toHaveValue(id(1));
+  await expect(page.getByRole('button', { name: 'I checked my wallet' })).toBeVisible();
+  await page.getByRole('button', { name: 'I checked my wallet' }).click();
+  await expect(page.locator('#status')).toContainText('unknown attempt was cleared');
 });

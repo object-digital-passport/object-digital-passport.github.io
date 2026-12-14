@@ -50,6 +50,8 @@
   }
   const line = (parent, text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; parent.append(p); return p; };
   const dateText = seconds => new Date(seconds * 1000).toLocaleString(getLocale());
+  // Recovery is offered only for the passport and wallet whose attempt it is.
+  const recoverable = () => !!(stuck && current && loaded && stuck.passportId === loaded.passportId && stuck.wallet.toLowerCase() === current.wallet.toLowerCase());
   const mayEdit = () => !!(current && loaded && P.canEdit(loaded, current.wallet));
 
   const render = () => {
@@ -57,7 +59,8 @@
     $('connect').hidden = !!current; $('connect').disabled = busy; $('disconnect').hidden = !current; $('disconnect').disabled = busy; $('walletHelp').hidden = !!current;
     $('editor').hidden = !mayEdit();
     $('editor').querySelectorAll('button').forEach(b => { b.disabled = busy; });
-    $('forget').hidden = !stuck;
+    $('forget').hidden = !recoverable();
+    $('listResult').querySelectorAll('button').forEach(b => { b.disabled = busy; });
     // The passport under edit cannot change while a request is in flight.
     $('passportId').disabled = busy; $('locForm').querySelector('button').disabled = busy;
     $('more').hidden = !(listing && listing.passports.length < listing.total); $('more').disabled = busy;
@@ -78,7 +81,8 @@
       copyBtn.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(a.href); $('copyNote').textContent = t('copied'); } catch (_) { $('copyNote').textContent = t('copyFailed'); }
       });
-      editBtn.addEventListener('click', () => { $('passportId').value = id; $('locForm').requestSubmit(); $('locForm').scrollIntoView({ block: 'start' }); });
+      editBtn.addEventListener('click', () => {
+        if (busy) return; $('passportId').value = id; $('locForm').requestSubmit(); $('locForm').scrollIntoView({ block: 'start' }); });
       li.append(a, ' ', copyBtn, ' ', editBtn); ul.append(li);
     }
   }
@@ -177,9 +181,9 @@
     $('confirm').checked = false; $('confirmation').hidden = false; $('confirmation').querySelector('h2').focus(); status('ready', current.wallet);
   });
   $('forget').addEventListener('click', async () => {
-    if (busy || !current || !stuck) return;
+    if (busy || !recoverable()) return;
     busy = true; render();
-    try { const r = await P.forget({ ...stuck, wallet: current.wallet, storage: localStorage, locks: navigator.locks }); stuck = null; status(r.state); } catch (_) { status('error'); }
+    try { const r = await P.forget({ passportId: stuck.passportId, entry: stuck.entry, wallet: stuck.wallet, storage: localStorage, locks: navigator.locks }); stuck = null; status(r.state); } catch (_) { status('error'); }
     finally { busy = false; render(); }
   });
   $('back').addEventListener('click', () => { closeReview(); $('review').focus(); });
@@ -192,7 +196,7 @@
     busy = true; status('connecting');
     try {
       const result = await P.send({ ...reviewed, passportId: submitted.passportId, wallet: submitted.wallet, ethereum: submitted.eth, client: current.client, abi: current.abi, ethers, storage: localStorage, locks: navigator.locks });
-      stuck = result.state === 'unresolved' && current && current.eth === submitted.eth ? { passportId: submitted.passportId, entry: result.entry } : null;
+      stuck = result.state === 'unresolved' && current && current.eth === submitted.eth ? { passportId: submitted.passportId, wallet: submitted.wallet, entry: result.entry } : null;
       status(result.state, result.state === 'submitted' ? result.hash : '');
     } catch (_) { status('error'); }
     finally { busy = false; closeReview(); render(); }
