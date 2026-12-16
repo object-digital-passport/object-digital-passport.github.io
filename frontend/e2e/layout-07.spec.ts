@@ -3,7 +3,7 @@ for(const width of [320,390,521,1440]) test(`0.7 pages fit a ${width}px viewport
   await page.setViewportSize({width,height:900});
   await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/)).*/,route=>route.abort());
   await page.addInitScript(()=>localStorage.setItem('odp_locale','en'));
-  for(const name of ['index','verify-07','profile-07','issue-07','release-07']){
+  for(const name of ['index','verify-07','profile-07','issue-07','release-07','passports-07']){
     await page.goto('/'+name+'.html');await expect(page.locator('h1').first()).toBeVisible();
     const sizes=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     expect(sizes.page,`${name} horizontal overflow`).toBeLessThanOrEqual(sizes.viewport);
@@ -22,7 +22,7 @@ for (const width of [768, 1440, 1920]) {
       await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/)).*/, route => route.abort());
       await page.addInitScript(locale => localStorage.setItem('odp_locale', locale), locale);
 
-      for (const route of ['verify', 'profile', 'issue', 'release']) {
+      for (const route of ['verify', 'profile', 'issue', 'release', 'passports']) {
         await page.goto(`/${route}-07.html`);
         await expect(page.locator('#language')).toHaveValue(locale);
         if (width === 1440 && locale === 'ru') {

@@ -35,6 +35,7 @@ const v07 = [
   ['profile', 'Профиль'],
   ['issue', 'Создать паспорт'],
   ['release', 'Действия с паспортом'],
+  ['passports', 'Мои паспорта'],
 ] as const;
 
 for (const [route, title] of v07) {

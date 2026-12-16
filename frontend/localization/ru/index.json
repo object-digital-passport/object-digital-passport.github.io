@@ -21,6 +21,8 @@
     "btnDocument": "Хеш документа",
     "documentDescription": "Записать или проверить SHA-256 файла.",
     "btnAffiliation": "Связи профилей",
-    "affiliationDescription": "Связать профиль бренда, эксперта или музея с родителем."
+    "affiliationDescription": "Связать профиль бренда, эксперта или музея с родителем.",
+    "btnPassports": "Мои паспорта",
+    "passportsDescription": "Список паспортов, ссылка для копирования, ссылки хостинга."
   }
 }

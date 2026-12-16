@@ -21,6 +21,8 @@
     "btnDocument": "Document hash",
     "documentDescription": "Record or check a file's SHA-256.",
     "btnAffiliation": "Affiliation",
-    "affiliationDescription": "Link a brand, expert or museum profile to a parent."
+    "affiliationDescription": "Link a brand, expert or museum profile to a parent.",
+    "btnPassports": "My passports",
+    "passportsDescription": "List passports, copy a link, change hosting links."
   }
 }
