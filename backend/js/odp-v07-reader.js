@@ -12,6 +12,11 @@
   const EDITIONS_HASH = "0x4e7ac33b4c47fab6bed608685bb45ee04c97c8ced6f29bd9da817f0d9e65552b";
   const EDITIONS_DEPLOYMENT_BLOCK = 94434870;
 
+  const REGISTRY_DEPLOYMENT_BLOCK = 94434863;
+  const JOURNAL = "0xcf6375b52c5888e51ee20b1b61c623d08604859c";
+  const JOURNAL_HASH = "0x5b55bd197741e83a7f4b4d7b739b0c0b10702aa0499b546168628617cf0b0385";
+  const JOURNAL_DEPLOYMENT_BLOCK = 94434917;
+
   // ethers v5 does not consistently accept "finalized" as a block tag.
   async function finalizedBlock(provider) {
     const raw = await provider.send("eth_getBlockByNumber", ["finalized", false]);
@@ -67,6 +72,108 @@
         const canonical = await provider.getBlock(blockTag);
         if (!canonical || !canonical.hash || canonical.hash.toLowerCase() !== snapshot.hash || !Number.isSafeInteger(canonical.timestamp) || canonical.timestamp < 0) throw new Error("Finalized block changed or timestamp unavailable");
         return { header, classification, media, release, blockNumber: blockTag, blockHash: snapshot.hash, blockTimestamp: canonical.timestamp, registry: REGISTRY, chainId: CHAIN_ID };
+      },
+      /** Match ABI logs to finalized lifecycle state, including terminal statements. */
+      async readPassportHistory(passport, journalAbi) {
+        const { header, classification, release, blockNumber, blockHash } = passport;
+        const id = header.passportId;
+        const blocks = new Map();
+        function blockAt(number) {
+          if (!blocks.has(number)) blocks.set(number, provider.getBlock(number).then(block => {
+            if (!block || block.number !== number || !Number.isSafeInteger(block.timestamp) ||
+                !/^0x[0-9a-f]{64}$/i.test(block.hash)) throw new Error("History block unavailable");
+            return block;
+          }));
+          return blocks.get(number);
+        }
+        async function eventAt(address, iface, start, name, indexed, timestamp, matches) {
+          const time = Number(timestamp);
+          if (!Number.isSafeInteger(time) || time <= 0) throw new Error("Invalid history timestamp");
+          // Locate the timestamp before querying logs to avoid an unbounded RPC log scan.
+          async function bound(after) {
+            let low = start, high = blockNumber + 1;
+            while (low < high) {
+              const mid = low + Math.floor((high - low) / 2);
+              const block = await blockAt(mid);
+              if (block.timestamp < time || after && block.timestamp === time) low = mid + 1;
+              else high = mid;
+            }
+            return low;
+          }
+          const [fromBlock, end] = await Promise.all([bound(false), bound(true)]);
+          if (fromBlock >= end) throw new Error("History timestamp not found");
+          const topics = iface.encodeFilterTopics(name, indexed);
+          const logs = await provider.getLogs({ address, topics, fromBlock, toBlock: end - 1 });
+          const matching = logs.filter(log => {
+            if (log.removed || String(log.address).toLowerCase() !== address ||
+                !Number.isSafeInteger(log.blockNumber) || log.blockNumber < fromBlock || log.blockNumber >= end ||
+                !Number.isSafeInteger(log.logIndex) || log.logIndex < 0 ||
+                !/^0x[0-9a-f]{64}$/i.test(log.transactionHash) ||
+                !topics.every((topic, index) => topic === log.topics?.[index])) return false;
+            const event = iface.parseLog(log);
+            // Ethers v5 drops names from Results for events with indexed strings.
+            const args = Object.fromEntries(event.eventFragment.inputs.map((input, index) => [input.name, event.args[index]]));
+            return event.name === name && String(args.timestamp) === String(timestamp) && matches(args);
+          });
+          if (matching.length !== 1) throw new Error("History event missing or ambiguous");
+          const log = matching[0], block = await blockAt(log.blockNumber);
+          if (block.timestamp !== time || block.hash.toLowerCase() !== String(log.blockHash).toLowerCase()) throw new Error("History event block changed");
+          return { name, timestamp: time, blockNumber: log.blockNumber, logIndex: log.logIndex, transactionHash: log.transactionHash };
+        }
+        async function registryHistory() {
+          const read = (name, time, matches = () => true) => eventAt(REGISTRY, contract.interface,
+            REGISTRY_DEPLOYMENT_BLOCK, name, [id], time, args => args.passportIdText === id && matches(args));
+          const events = [read("PassportMinted", classification.timestamp,
+            args => args.dataHash === passport.media.dataHash && args.anchorsHash === passport.media.anchorsHash)];
+          if (classification.revoked) events.push(read("PassportRevoked", classification.revokedAt,
+            args => args.reasonHash === classification.revocationReasonHash));
+          if (Number(release.printFinalizedAt) > 0) events.push(read("PassportFinalizedForPrint", release.printFinalizedAt));
+          return Promise.all(events);
+        }
+        async function journalHistory() {
+          const options = { blockTag: blockNumber };
+          const code = await provider.getCode(JOURNAL, blockNumber);
+          if (ethers.utils.keccak256(code).toLowerCase() !== JOURNAL_HASH) throw new Error("Journal code mismatch");
+          const journal = new ethers.Contract(JOURNAL, journalAbi, provider);
+          const events = [], seen = new Set();
+          let expected;
+          for (let offset = 0; ; ) {
+            const [ids, total] = await journal.getStatementsForPassportPaged(id, offset, 100, options);
+            expected ??= Number(total);
+            if (!Number.isSafeInteger(expected) || Number(total) !== expected ||
+                ids.length !== Math.min(100, expected - offset)) throw new Error("Incomplete journal page");
+            for (const value of ids) {
+              const statementId = String(value);
+              if (seen.has(statementId)) throw new Error("Duplicate statement");
+              seen.add(statementId);
+              const [statement, lifecycle] = await journal.getStatement(value, options);
+              const status = Number(lifecycle.status), successorId = String(lifecycle.successorId);
+              if (statement.passportId !== id || ![1, 2, 3].includes(status)) throw new Error("Statement mismatch");
+              const read = (name, time, indexed, matches) => eventAt(JOURNAL, journal.interface,
+                JOURNAL_DEPLOYMENT_BLOCK, name, indexed, time, args => String(args.statementId) === statementId && matches(args));
+              const published = await read("StatementPublished", statement.publishedAt, [value, id],
+                args => args.passportIdText === id && args.author === statement.author && args.dataHash === statement.dataHash &&
+                  args.payloadHash === statement.payloadHash && Number(args.kind) === Number(statement.kind) &&
+                  String(args.previousId) === String(statement.previousId));
+              events.push({ ...published, statementId, status, successorId });
+              if (status !== 1) {
+                const changed = await read("StatementStatusChanged", lifecycle.changedAt, [value],
+                  args => Number(args.status) === status && String(args.successorId) === successorId && args.reasonHash === lifecycle.reasonHash);
+                events.push({ ...changed, statementId, status, successorId });
+              }
+            }
+            offset += ids.length;
+            if (offset === expected) return events;
+          }
+        }
+        function source(result) {
+          return result.status === "fulfilled" ? { complete: true, events: result.value.sort((a, b) =>
+            a.blockNumber - b.blockNumber || a.logIndex - b.logIndex) } : { complete: false, events: [] };
+        }
+        const [registry, journal] = await Promise.allSettled([registryHistory(), journalHistory()]);
+        const canonical = await provider.getBlock(blockNumber);
+        if (!canonical?.hash || canonical.hash.toLowerCase() !== blockHash) throw new Error("History snapshot changed");
+        return { registry: source(registry), journal: source(journal) };
       },
       /** Read edition and activation facts; these do not prove possession or authenticity. */
       async readEdition(id, editionAbi, unitIndex) {

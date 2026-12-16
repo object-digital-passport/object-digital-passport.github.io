@@ -258,3 +258,83 @@ test('profile lookup rejects a mismatched reverse wallet mapping', async () => {
   await assert.rejects(client.readProfileById(id), /Profile record mismatch/);
   await assert.rejects(client.readProfileById('B-invalid'), /Invalid profile ID/);
 });
+
+test('history matches real ABI logs at the passport snapshot and distinguishes missing from empty', async () => {
+  const { utils } = require('ethers');
+  const f = fixture();
+  const journalAbi = require('../config/odp-0.7/ODPStatementJournal.json');
+  const journal = generation.satellites.find(a => a.role === 'statement-journal');
+  const start = Number(journal.deploymentBlock), end = start + 12;
+  const word = digit => '0x' + digit.repeat(64);
+  const time = number => 1700000000 + Math.floor((number - start) / 2);
+  const id = 'ODP-2026-09-000000001', author = '0x' + '1'.repeat(40);
+  const registryInterface = new utils.Interface(registryABI);
+  const journalInterface = new utils.Interface(journalAbi);
+  const blockHash = number => utils.hexZeroPad(utils.hexlify(number), 32);
+  const publishedAt = time(start + 4), changedAt = time(start + 8);
+  const passport = {
+    header: { passportId: id },
+    classification: { timestamp: time(start), revoked: false },
+    release: { printFinalizedAt: time(start + 2) },
+    media: { dataHash: word('1'), anchorsHash: word('2') },
+    blockNumber: end, blockHash: blockHash(end),
+  };
+  function log(iface, address, name, values, blockNumber, logIndex) {
+    return {
+      ...iface.encodeEventLog(iface.getEvent(name), values),
+      address, blockNumber, blockHash: blockHash(blockNumber), logIndex, transactionHash: word('3'),
+    };
+  }
+  const logs = [
+    log(registryInterface, reader.REGISTRY, 'PassportMinted',
+      [id, id, author, 'C-1', 'Work', 'Artist', '', 'art', 1, 2026, 9, word('1'), word('2'), 0, time(start), word('4')], start + 1, 0),
+    log(registryInterface, reader.REGISTRY, 'PassportFinalizedForPrint',
+      [id, id, author, time(start + 2)], start + 2, 0),
+    log(journalInterface, journal.address, 'StatementPublished',
+      [1, id, author, id, 'C-1', 0, word('1'), word('5'), 0, publishedAt], start + 4, 2),
+    log(journalInterface, journal.address, 'StatementStatusChanged',
+      [1, 2, 0, word('6'), changedAt], start + 9, 0),
+    log(journalInterface, journal.address, 'StatementStatusChanged',
+      [2, 2, 0, word('6'), changedAt], start + 9, 1),
+  ];
+  let ids = [1], failStatus = false;
+  f.provider.send = async () => ({ number: utils.hexlify(end), hash: blockHash(end) });
+  f.provider.getBlock = async number => ({ number, hash: blockHash(number), timestamp: time(number) });
+  f.provider.getCode = async (address, number) => {
+    assert.equal(number, end);
+    return address === reader.REGISTRY ? 'registry' : 'journal';
+  };
+  f.provider.getLogs = async filter => {
+    assert.ok(filter.toBlock - filter.fromBlock <= 1);
+    return logs.filter(event => event.address === filter.address && event.blockNumber >= filter.fromBlock &&
+      event.blockNumber <= filter.toBlock && filter.topics.every((topic, i) => topic == null || topic === event.topics[i]) &&
+      !(failStatus && event.topics[0] === journalInterface.getEventTopic('StatementStatusChanged')));
+  };
+  f.ethers.utils.keccak256 = code => code === 'registry' ? reader.RUNTIME_HASH : journal.runtimeCodeHash;
+  f.ethers.Contract = class {
+    constructor(address, abi) { this.interface = new utils.Interface(abi); }
+    async CONTRACT_VERSION() { return 7; }
+    async getStatementsForPassportPaged(passportId, offset, limit, { blockTag }) {
+      assert.deepEqual([passportId, offset, limit, blockTag], [id, 0, 100, end]);
+      return [ids, ids.length];
+    }
+    async getStatement(statementId, { blockTag }) {
+      assert.deepEqual([statementId, blockTag], [1, end]);
+      return [{ passportId: id, author, dataHash: word('1'), payloadHash: word('5'), kind: 0, previousId: 0, publishedAt },
+        { status: 2, successorId: 0, reasonHash: word('6'), changedAt }];
+    }
+  };
+
+  const client = await reader.open(f.provider, registryABI, f.ethers);
+  const found = await client.readPassportHistory(passport, journalAbi);
+  assert.equal(found.registry.complete, true);
+  assert.deepEqual(found.registry.events.map(x => x.name), ['PassportMinted', 'PassportFinalizedForPrint']);
+  assert.equal(found.registry.events[0].blockNumber, start + 1);
+  assert.deepEqual(found.journal.events.map(x => [x.name, x.statementId, x.status]),
+    [['StatementPublished', '1', 2], ['StatementStatusChanged', '1', 2]]);
+  failStatus = true;
+  assert.deepEqual((await client.readPassportHistory(passport, journalAbi)).journal, { complete: false, events: [] });
+  ids = [];
+  assert.deepEqual((await client.readPassportHistory(passport, journalAbi)).journal, { complete: true, events: [] });
+  assert.deepEqual((await client.readPassportHistory(passport, null)).journal, { complete: false, events: [] });
+});
