@@ -87,7 +87,8 @@ html.odp-home[data-theme="blue"] {
 .odp-home #result { overflow-wrap: anywhere; }
 .odp-home #registration:not([hidden]) { display: grid; gap: 14px; margin: 24px 0; }
 .odp-home #status { overflow-wrap: anywhere; }
-.odp-home #status:not(:empty) { margin-top: 16px; }
+.odp-home #status:not(:empty), .odp-home #downloadProfileCard { margin-top: 16px; }
+.odp-home #status span { white-space: nowrap; }
 .odp-home #draft:not([hidden]), .odp-home #review:not([hidden]) { display: grid; gap: 12px; margin: 24px 0; }
 .odp-home #draft fieldset { min-inline-size: 0; display: grid; gap: 10px; padding: 16px; border: 1px solid #6e6e6e; }
 .odp-home #draft fieldset[hidden] { display: none; }

@@ -56,6 +56,39 @@ test('downloads only confirmed profile fields and clears the action when the wal
   await expect(downloadCard).toBeHidden();
 });
 
+for (const locale of ['en', 'ru']) test(`registered profile ID stays whole and clear of the download button (${locale})`, async ({ page }) => {
+  const creatorId = 'P-000-000-000-001', wallet = '0x' + '1'.repeat(40);
+  await page.route('**/ethers@5.7.2/**', route => route.abort());
+  await page.route('**/backend/js/odp-v07-reader.js', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.ODPV07Reader = { open: async () => ({ readProfileByWallet: async () => ({ profile: ${JSON.stringify({ creatorId, wallet, typePrefix: '0x50' })} }) }) };`
+  }));
+  await page.addInitScript(([wallet, locale]) => {
+    localStorage.setItem('odp_locale', locale);
+    const mock = window as any;
+    mock.ethers = { utils: { isAddress: () => true }, providers: { Web3Provider: class {} } };
+    mock.odpWalletConnectConnect = async () => ({
+      on() {},
+      async request({ method }: { method: string }) { return method === 'eth_accounts' ? [wallet] : '0x89'; }
+    });
+  }, [wallet, locale]);
+  await page.goto('/profile-07.html');
+  await page.locator('#connect').click();
+  await expect(page.locator('#downloadProfileCard')).toBeVisible();
+  for (const width of [320, 375, 575]) {
+    await page.setViewportSize({ width, height: 700 });
+    expect(await page.evaluate(() => {
+      const id = document.querySelector('#status span')!;
+      return {
+        id: id.textContent,
+        idLines: id.getClientRects().length,
+        gap: Math.round(document.getElementById('downloadProfileCard')!.getBoundingClientRect().top - document.getElementById('status')!.getBoundingClientRect().bottom),
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+      };
+    }), `${width}px`).toEqual({ id: creatorId, idLines: 1, gap: 16, overflow: false });
+  }
+});
+
 test('profile registration asks once and retains an uncertain submission', async ({ page }) => {
   await page.route('**/ethers@5.7.2/**', route => route.abort());
   await page.route('**/backend/js/odp-v07-reader.js', route => route.fulfill({ contentType:'application/javascript', body:`window.ODPV07Reader={open:async()=>({readProfileByWallet:async()=>({profile:null})})};` }));

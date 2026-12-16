@@ -39,7 +39,10 @@
   let state = { key: null }, current = null, reviewedRole = null, busy = false;
   function render() {
     if (!confirmation.hidden) selection.textContent = role.options[role.selectedIndex].textContent + ' · ' + current.wallet;
-    status.textContent = (t(state.key) || '') + (state.value || '');
+    // the profile ID stays whole: the label may wrap before it, its hyphens may not
+    let value = state.value || '';
+    if (state.card) { value = document.createElement('span'); value.textContent = state.value; }
+    status.replaceChildren(t(state.key) || '', value);
     connect.disabled = busy; connect.hidden = !!current;
     downloadCard.hidden = busy || !current || !state.card;
     document.getElementById('disconnect').hidden = !current;
