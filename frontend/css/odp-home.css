@@ -57,9 +57,6 @@ html.odp-home[data-theme="blue"] {
 .odp-home .card { background: #141414; }
 .odp-home .card-body { padding: 28px; }
 .odp-home .card-body > p[data-copy="intro"] { max-width: 62ch; color: #e5e5e5; line-height: 1.6; text-wrap: balance; }
-.odp-home .card-body > #connect,
-.odp-home .card-body > #disconnect { max-width: 440px; }
-
 .odp-home .card-head { border-color: #262626; font-style: normal; font-weight: 500; }
 .odp-home .card-body > p[data-copy="intro"] { margin-bottom: 16px; }
 .odp-home #walletHelp { margin-top: 12px; }
@@ -86,7 +83,8 @@ html.odp-home[data-theme="blue"] {
 .odp-home #result { overflow-wrap: anywhere; }
 .odp-home #registration:not([hidden]) { display: grid; gap: 14px; margin: 24px 0; }
 .odp-home #status { overflow-wrap: anywhere; }
-.odp-home #status:not(:empty) { margin-top: 16px; }
+.odp-home #status:not(:empty), .odp-home #downloadProfileCard { margin-top: 16px; }
+.odp-home #status span { white-space: nowrap; }
 .odp-home #draft:not([hidden]), .odp-home #review:not([hidden]) { display: grid; gap: 12px; margin: 24px 0; }
 .odp-home #draft fieldset { min-inline-size: 0; display: grid; gap: 10px; padding: 16px; border: 1px solid #6e6e6e; }
 .odp-home #draft fieldset[hidden] { display: none; }
@@ -121,8 +119,6 @@ html.odp-home[data-theme="blue"] {
 .odp-home .page:has(> .nav) .nav { justify-content: flex-start; gap: 8px; margin-bottom: 24px; }
 @media (min-width: 521px) {
   .odp-home .page:has(> .nav) .nav a { min-block-size: 44px; padding: 10px 18px; }
-  .odp-home .card-body > #connect,
-  .odp-home .card-body > #disconnect { width: fit-content; max-width: 100%; padding: 12px 20px; }
 }
 @media (max-width: 520px) {
   .odp-home .page:has(> .nav) .header-row { display: flex; flex-direction: row; gap: 12px; }
@@ -139,7 +135,10 @@ html.odp-home[data-theme="blue"] {
 .odp-home .page:has(> .nav) .nav { margin-bottom: 16px; }
 .odp-home .nav a, .odp-home .page:has(> .nav) .nav a { border-radius: var(--odp-r-sm); background: #141414; }
 .odp-home .card { border-radius: var(--odp-r); border-color: #3a3a3a; }
-.odp-home .card-body { padding: 28px 32px; }
+/* one centred 440px column per card, the .success pattern (odp.css); long prose and results stay left-aligned */
+.odp-home .card-body { padding: 28px max(32px, (100% - 440px) / 2); text-align: center; }
+.odp-home .card-body :is(.vresult, #profile-result, #lookupResult, #pendingResult, #checkResult, .availability, #summary, p#record, #digitalPreviewText, #confirmation > p, label:has(> input[type="checkbox"])) { text-align: left; }
+.odp-home .card-body input:not([type="checkbox"], [type="file"]), .odp-home .card-body select { width: 100%; }
 .odp-home .btn { border-radius: var(--odp-r-sm); }
 .odp-home input:not([type="checkbox"]):not([type="file"]),
 .odp-home select:not(.odp-lang-select),

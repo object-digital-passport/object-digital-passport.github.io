@@ -13,6 +13,8 @@
     connect:'Connect with WalletConnect',
     disconnect:'Disconnect wallet',
     disconnected:'Wallet disconnected.',
+    downloadCard:'Download profile card',
+    walletAddress:'Wallet address',
     walletHelp:'Choose your wallet in WalletConnect and approve the connection.',
     connectError:'Could not connect. Open WalletConnect again and select one account on Polygon.'
   });
@@ -20,6 +22,8 @@
     connect:'Подключить через WalletConnect',
     disconnect:'Отключить кошелёк',
     disconnected:'Кошелёк отключён.',
+    downloadCard:'Скачать карточку профиля',
+    walletAddress:'Адрес кошелька',
     walletHelp:'Выберите кошелёк в WalletConnect и подтвердите подключение.',
     connectError:'Не удалось подключиться. Откройте WalletConnect снова и выберите один аккаунт в сети Polygon.'
   });
@@ -29,18 +33,53 @@
   'use strict';
   const { translate: t } = i18n;
   const connect = document.getElementById('connect'), form = document.getElementById('registration'), status = document.getElementById('status');
+  const downloadCard = document.getElementById('downloadProfileCard');
   const role = document.getElementById('role'), confirm = document.getElementById('confirm'), language = document.getElementById('language');
   const confirmation = document.getElementById('confirmation'), review = document.getElementById('review'), back = document.getElementById('back'), selection = document.getElementById('selection');
   let state = { key: null }, current = null, reviewedRole = null, busy = false;
   function render() {
     if (!confirmation.hidden) selection.textContent = role.options[role.selectedIndex].textContent + ' · ' + current.wallet;
-    status.textContent = (t(state.key) || '') + (state.value || '');
+    // the profile ID stays whole: the label may wrap before it, its hyphens may not
+    let value = state.value || '';
+    if (state.card) { value = document.createElement('span'); value.textContent = state.value; }
+    status.replaceChildren(t(state.key) || '', value);
     connect.disabled = busy; connect.hidden = !!current;
+    downloadCard.hidden = busy || !current || !state.card;
     document.getElementById('disconnect').hidden = !current;
     document.getElementById('disconnect').disabled = busy;
     document.getElementById('walletHelp').hidden = !!current; form.querySelectorAll('button').forEach(button => { button.disabled = busy; });
   }
   language.addEventListener('odp:localechange', render);
+  function showRegistered(profile) {
+    const card = ODPV07Profile.profileCardFields(profile);
+    state = { key:'registered', value:card.id, card };
+  }
+  downloadCard.addEventListener('click', () => {
+    if (downloadCard.hidden) return;
+    const { id, role, wallet } = state.card;
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 360;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#6e6e6e';
+    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+    ctx.fillStyle = '#fff';
+    ctx.font = '28px sans-serif';
+    ctx.fillText('ODP 0.7 · Polygon · ' + t('title'), 48, 78, 864);
+    ctx.font = 'bold 52px monospace';
+    ctx.fillText(id, 48, 151, 864);
+    ctx.font = '28px sans-serif';
+    ctx.fillText(t('role' + role), 48, 198, 864);
+    ctx.fillText(t('walletAddress'), 48, 270, 864);
+    ctx.font = '28px monospace';
+    ctx.fillText(wallet, 48, 312, 864);
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'odp-profile-' + id + '.png';
+    link.click();
+  });
   function closeReview() { confirmation.hidden = true; reviewedRole = null; confirm.checked = false; }
   function invalidate(key = 'changed') { current = null; form.hidden = true; closeReview(); state = { key }; render(); }
   review.addEventListener('click', () => { if (!current || busy) return; reviewedRole = role.value; selection.textContent = role.options[role.selectedIndex].textContent + ' · ' + current.wallet; confirmation.hidden = false; confirm.checked = false; confirmation.querySelector('h2').focus(); });
@@ -60,7 +99,7 @@
       if (!Array.isArray(live) || live.length !== 1 || live[0].toLowerCase() !== accounts[0].toLowerCase() || Number(await eth.request({ method:'eth_chainId' })) !== 137) throw new Error('Wallet changed');
       current = { wallet: accounts[0], eth, reader, abi };
       ODPV07Wallet.watch(eth, provider => { if (current && current.eth === provider) invalidate(); });
-      if (result.profile) state = { key:'registered', value:result.profile.creatorId };
+      if (result.profile) showRegistered(result.profile);
       else { state = { key:'ready' }; form.hidden = false; }
     } catch (_) { current = null; state = { key:'connectError' }; }
     finally { busy = false; render(); }
@@ -77,9 +116,11 @@
     if (!ODPV07Wallet.supportsWrites()) { state = { key:'locksUnavailable' }; render(); return; }
     busy = true; state = { key:'connecting' }; render();
     try {
-      const args={ role:role.value, wallet:current.wallet, ethereum:current.eth, reader:current.reader, abi:current.abi, ethers, storage:localStorage, locks:navigator.locks };
+      const session = current;
+      const args={ role:role.value, wallet:session.wallet, ethereum:session.eth, reader:session.reader, abi:session.abi, ethers, storage:localStorage, locks:navigator.locks };
       const result=await ODPV07Profile.register(args);
-      if (result.state === 'registered') { state = { key:'registered', value:result.profile.creatorId }; form.hidden = true; }
+      if (current !== session) return;
+      if (result.state === 'registered') { showRegistered(result.profile); form.hidden = true; }
       else if (result.state === 'submitted') { state = { key:'submitted', value:result.hash }; form.hidden = true; }
       else { state = { key:result.state }; if (result.state === 'unresolved' || result.state === 'safe_pending') form.hidden = true; }
     } catch (_) { state = { key:'error' }; form.hidden = true; }
