@@ -56,7 +56,7 @@ for (const width of [1440, 375]) {
       /Statement status changed.*Statement #7 · Retracted/s,
     ]);
     await expect(page.getByText("did:odp is an ODP naming convention. There is no DID resolver.")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
     const downloaded = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download passport JSON" }).click();
