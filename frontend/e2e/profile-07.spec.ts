@@ -7,13 +7,12 @@ test('downloads only confirmed profile fields and clears the action when the wal
   await page.route('**/ethers@5.7.2/**', route => route.abort());
   await page.route('**/backend/js/odp-v07-reader.js', route => route.fulfill({
     contentType: 'application/javascript',
-    body: `window.ODPV07Reader = { open: async () => ({
-      readProfileByWallet: async () => ({ profile: ++window.profileReads === 1 ? ${JSON.stringify(profile)} : null })
-    }) };`
+    body: 'window.ODPV07Reader = { open: async () => ({ readProfileByWallet: async () => ({ profile: ++window.profileReads === 1 ? window.mockProfile : null }) }) };'
   }));
-  await page.addInitScript(wallet => {
+  await page.addInitScript(([wallet, profile]: any) => {
     localStorage.setItem('odp_locale', 'en');
     const mock = window as any;
+    mock.mockProfile = profile;
     mock.profileReads = 0;
     mock.ethers = { utils: { isAddress: () => true }, providers: { Web3Provider: class {} } };
     mock.odpWalletConnectConnect = async () => ({
@@ -32,7 +31,7 @@ test('downloads only confirmed profile fields and clears the action when the wal
       mock.cardText.push(args[0]);
       fillText.apply(this, args);
     };
-  }, wallet);
+  }, [wallet, profile] as const);
   await page.goto('/profile-07.html');
   const connect = page.getByRole('button', { name: 'Connect with WalletConnect' });
   const downloadCard = page.getByRole('button', { name: 'Download profile card' });
@@ -61,17 +60,18 @@ for (const locale of ['en', 'ru']) test(`registered profile ID stays whole and c
   await page.route('**/ethers@5.7.2/**', route => route.abort());
   await page.route('**/backend/js/odp-v07-reader.js', route => route.fulfill({
     contentType: 'application/javascript',
-    body: `window.ODPV07Reader = { open: async () => ({ readProfileByWallet: async () => ({ profile: ${JSON.stringify({ creatorId, wallet, typePrefix: '0x50' })} }) }) };`
+    body: 'window.ODPV07Reader = { open: async () => ({ readProfileByWallet: async () => ({ profile: window.mockProfile }) }) };'
   }));
-  await page.addInitScript(([wallet, locale]) => {
+  await page.addInitScript(([creatorId, wallet, locale]) => {
     localStorage.setItem('odp_locale', locale);
     const mock = window as any;
+    mock.mockProfile = { creatorId, wallet, typePrefix: '0x50' };
     mock.ethers = { utils: { isAddress: () => true }, providers: { Web3Provider: class {} } };
     mock.odpWalletConnectConnect = async () => ({
       on() {},
       async request({ method }: { method: string }) { return method === 'eth_accounts' ? [wallet] : '0x89'; }
     });
-  }, [wallet, locale]);
+  }, [creatorId, wallet, locale]);
   await page.goto('/profile-07.html');
   await page.locator('#connect').click();
   await expect(page.locator('#downloadProfileCard')).toBeVisible();
@@ -83,9 +83,11 @@ for (const locale of ['en', 'ru']) test(`registered profile ID stays whole and c
         id: id.textContent,
         idLines: id.getClientRects().length,
         gap: Math.round(document.getElementById('downloadProfileCard')!.getBoundingClientRect().top - document.getElementById('status')!.getBoundingClientRect().bottom),
-        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        offAxis: Array.from(document.querySelectorAll<HTMLElement>('.card-body > *'), item => [item.id, item.getBoundingClientRect(), item.parentElement!.getBoundingClientRect()] as const)
+          .filter(([, r, c]) => r.width > 0 && Math.abs((r.left + r.right) - (c.left + c.right)) > 2).map(([id]) => id)
       };
-    }), `${width}px`).toEqual({ id: creatorId, idLines: 1, gap: 16, overflow: false });
+    }), `${width}px`).toEqual({ id: creatorId, idLines: 1, gap: 16, overflow: false, offAxis: [] });
   }
 });
 
