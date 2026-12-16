@@ -58,7 +58,8 @@ html.odp-home[data-theme="blue"] {
 .odp-home .card-body { padding: 28px; }
 .odp-home .card-body > p[data-copy="intro"] { max-width: 62ch; color: #e5e5e5; line-height: 1.6; text-wrap: balance; }
 .odp-home .card-body > #connect,
-.odp-home .card-body > #disconnect { max-width: 440px; }
+.odp-home .card-body > #disconnect,
+.odp-home .card-body > #downloadProfileCard { max-width: 440px; }
 
 .odp-home .card-head { border-color: #262626; font-style: normal; font-weight: 500; }
 .odp-home .card-body > p[data-copy="intro"] { margin-bottom: 16px; }

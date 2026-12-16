@@ -1,10 +1,15 @@
-/* Profile registration for the pinned 0.7 registry. No automatic wallet access. */
+/* Profile registration and public card data for the pinned 0.7 registry. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require('./odp-v07-safe-ops.js'));
   else root.ODPV07Profile = factory(root.ODPV07SafeOps);
 })(typeof globalThis !== "undefined" ? globalThis : this, function (safeOps) {
   "use strict";
   const REGISTRY = "0x3281492981dcd492cc2f7c17398134e1d3b5ca1f";
+  // Accept only the fields authenticated by the finalized profile reader.
+  function profileCardFields(profile) {
+    if (!profile) return null;
+    return { id: profile.creatorId, role: profile.creatorId[0], wallet: profile.wallet };
+  }
   function prepareRegistration(role, abi, ethers) {
     if (!["C", "B", "P", "M"].includes(role) || !Array.isArray(abi) || !ethers || !ethers.utils) throw new Error("Invalid profile registration");
     const prefix = "0x" + role.charCodeAt(0).toString(16);
@@ -62,5 +67,5 @@
       return safeOps.submit({sdk,ethereum,wallet,data:plan.data,action:'register',deadline:0,storage,key,ethers});
     });
   }
-  return Object.freeze({ prepareRegistration, register, registerSafe });
+  return Object.freeze({ prepareRegistration, register, registerSafe, profileCardFields });
 });
