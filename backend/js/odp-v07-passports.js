@@ -129,7 +129,7 @@
     });
   }
   /** Lock and persistent journal prevent a second prompt after an uncertain hand-off. EOA wallets only. */
-  async function send({ passportId, dataUrl, imageUrl, base, wallet, ethereum, client, storage, locks, abi, ethers, now = Date.now() }) {
+  async function send({ passportId, dataUrl, imageUrl, base, wallet, ethereum, client, storage, locks, abi, ethers, isCancelled, now = Date.now() }) {
     if (!ethers || !ethers.utils.isAddress(wallet) || !ethereum || !client || !storage || !locks || typeof locks.request !== "function") throw new Error("Locations prerequisites unavailable");
     if (!base || typeof base.dataUrl !== "string" || typeof base.imageUrl !== "string") throw new Error("Locations prerequisites unavailable");
     const normalized = wallet.toLowerCase(), key = journalKey(wallet, passportId);
@@ -157,8 +157,9 @@
       if (typeof code !== "string" || code.toLowerCase() !== "0x") throw new Error("Only an externally owned account can send this here");
       const tx = { from: wallet, to: plan.to, data: plan.data, value: "0x0" };
       await ethereum.request({ method: "eth_estimateGas", params: [tx] });
-      await checkWallet();
       const latest = await client.locations(passportId, "latest");
+      await checkWallet();
+      if (isCancelled?.()) return { state: "cancelled" };
       if (!latest.exists || latest.dataUrl !== base.dataUrl || latest.imageUrl !== base.imageUrl) return { state: "changedOnChain" };
       const journal = JSON.stringify({ version: 1, wallet: normalized, hosting: HOSTING, passportId, state: "before-wallet", at: now });
       try {

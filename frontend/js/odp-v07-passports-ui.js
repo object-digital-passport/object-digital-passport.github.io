@@ -193,12 +193,18 @@
     if (!ODPV07Wallet.supportsWrites()) { status('locksUnavailable'); return; }
     // Capture the submitted context: recovery must stay tied to this passport and wallet, whatever the page shows later.
     const submitted = { passportId: loaded.passportId, wallet: current.wallet, eth: current.eth };
+    const connection = current, confirmation = reviewed;
     busy = true; status('connecting');
     try {
-      const result = await P.send({ ...reviewed, passportId: submitted.passportId, wallet: submitted.wallet, ethereum: submitted.eth, client: current.client, abi: current.abi, ethers, storage: localStorage, locks: navigator.locks });
+      const result = await P.send({ ...confirmation, passportId: submitted.passportId, wallet: submitted.wallet, ethereum: submitted.eth, client: connection.client, abi: connection.abi, ethers, storage: localStorage, locks: navigator.locks,
+        isCancelled: () => current !== connection || reviewed !== confirmation });
+      if (result.state === 'cancelled') {
+        if (statusKey === 'connecting') status('');
+        return;
+      }
       stuck = result.state === 'unresolved' && current && current.eth === submitted.eth ? { passportId: submitted.passportId, wallet: submitted.wallet, entry: result.entry } : null;
       status(result.state, result.state === 'submitted' ? result.hash : '');
-    } catch (_) { status('error'); }
+    } catch (_) { if (current === connection) status('error'); }
     finally { busy = false; closeReview(); render(); }
   });
   $('summary').style.whiteSpace = 'pre-line'; $('summary').style.overflowWrap = 'anywhere';

@@ -15,7 +15,8 @@ async function setup(page: Page, { who = WALLET } = {}) {
         list: async (owner, offset) => { window.__reads.push(['list',owner,offset]); if (offset===25 && window.__failMore) throw new Error('rpc'); if (owner==='B-999-999-999-999') return {registered:false};
           if (owner==='B-000-000-000-000') throw new Error('rpc'); if (owner==='B-111-111-111-111') return {registered:true,passports:[],total:0,offset,blockNumber:32};
           return {registered:true,wallet:'${WALLET}',passports:ids.slice(offset,offset+25),total:30,offset,blockNumber:32}; },
-        locations: async passportId => { if (passportId.endsWith('999')) return {exists:false};
+        locations: async (passportId, tag) => { if (tag === 'latest') await window.__beforeLatest?.();
+          if (passportId.endsWith('999')) return {exists:false};
           if (passportId.endsWith('002')) return {exists:true,passportId,issuer:'0x'+'9'.repeat(40),dataUrl:'',imageUrl:'',updatedAt:0,agent:zero,agentExpiresAt:0,blockTime:1,blockNumber:32};
           return {exists:true,passportId,issuer:'${WALLET}',dataUrl:'https://files.example.org/p.json ipfs://bafy',imageUrl:window.__drift?'ar://agent':'',updatedAt:0,agent:zero,agentExpiresAt:0,blockTime:1,blockNumber:32}; } };
       window.ODPV07Passports = Object.freeze({...window.ODPV07Passports, open: async () => client}); })();` });
@@ -48,6 +49,35 @@ test('a bad owner is rejected before any read', async ({ page }) => {
   }
   expect(await page.evaluate(() => (window as any).__reads)).toEqual([]);
 });
+
+for (const emitEvent of [false, true]) {
+  test(`an account switch during the final links read stops the send (${emitEvent ? 'wallet event' : 'account read'})`, async ({ page }) => {
+    await setup(page);
+    await page.goto('/passports-07.html');
+    await page.locator('#passportId').fill(id(1));
+    await page.getByRole('button', { name: 'Show links' }).click();
+    await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
+    await page.locator('#dataUrl').fill('https://new.example.net/p.json');
+    await page.getByRole('button', { name: 'Review' }).click();
+    await page.evaluate(({ emitEvent, wallet }) => {
+      const w = window as any;
+      w.__beforeLatest = async () => {
+        w.who = '0x' + '9'.repeat(40);
+        if (emitEvent) {
+          w.events.accountsChanged([w.who]);
+          // Switching back must not revive the invalidated confirmation.
+          w.who = wallet;
+          w.events.accountsChanged([wallet]);
+        }
+      };
+    }, { emitEvent, wallet: WALLET });
+    await page.getByLabel('I understand that this public record is written to the registry.').check();
+    await page.getByRole('button', { name: 'Confirm in wallet' }).click();
+    await expect(page.locator('#passportId')).toBeEnabled();
+    expect(await page.evaluate(() => (window as any).sent)).toEqual([]);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('odp-v07-hosting:')))).toEqual([]);
+  });
+}
 
 test('a wallet change during an uncertain send cannot expose or clear its recovery', async ({ page }) => {
   await setup(page);
