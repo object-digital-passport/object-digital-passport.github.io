@@ -145,7 +145,6 @@
       const info = await client.locations(passportId);
       if (!info.exists) return { state: "noSuchPassport" };
       if (!canEdit(info, wallet)) return { state: "notAllowed" };
-      // updateLocations replaces both fields: refuse if either differs from the pair the user reviewed, so nobody else's update is overwritten.
       if (info.dataUrl !== base.dataUrl || info.imageUrl !== base.imageUrl) return { state: "changedOnChain" };
       if (info.dataUrl === dataUrl && info.imageUrl === imageUrl) return { state: "unchanged" };
       async function checkWallet() {
@@ -157,8 +156,8 @@
       if (typeof code !== "string" || code.toLowerCase() !== "0x") throw new Error("Only an externally owned account can send this here");
       const tx = { from: wallet, to: plan.to, data: plan.data, value: "0x0" };
       await ethereum.request({ method: "eth_estimateGas", params: [tx] });
-      const latest = await client.locations(passportId, "latest");
-      await checkWallet();
+      // Read together before hand-off. Later link updates can still be overwritten because updateLocations does not compare old values.
+      const [latest] = await Promise.all([client.locations(passportId, "latest"), checkWallet()]);
       if (isCancelled?.()) return { state: "cancelled" };
       if (!latest.exists || latest.dataUrl !== base.dataUrl || latest.imageUrl !== base.imageUrl) return { state: "changedOnChain" };
       const journal = JSON.stringify({ version: 1, wallet: normalized, hosting: HOSTING, passportId, state: "before-wallet", at: now });
