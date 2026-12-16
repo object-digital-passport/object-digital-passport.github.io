@@ -102858,8 +102858,25 @@ ${params.statement}
             icons: origin ? [`${origin}/odp-logo.png`] : []
           }
         });
-        await wcSingleton.connect();
-        return wcSingleton;
+        const provider = wcSingleton;
+        const relayer = provider.signer.client.core.relayer;
+        let onRelayError;
+        const refused = new Promise((_8, reject) => {
+          onRelayError = (e11) => {
+            if (/code: 3000\b/.test(e11 && e11.message)) reject(e11);
+          };
+        });
+        relayer.on("relayer_error", onRelayError);
+        try {
+          await Promise.race([provider.connect(), refused]);
+        } catch (e11) {
+          if (provider.modal) provider.modal.close();
+          wcSingleton = null;
+          throw e11;
+        } finally {
+          relayer.off("relayer_error", onRelayError);
+        }
+        return provider;
       }
       async function odpWalletConnectDisconnect() {
         if (!wcSingleton) return;
