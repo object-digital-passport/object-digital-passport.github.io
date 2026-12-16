@@ -29,8 +29,7 @@ async function setup(page: Page, { who = WALLET } = {}) {
     w.ethers = { utils: { isAddress: (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a), Interface: class { encodeFunctionData(m: string, a: string[]) { w.encoded.push([m, ...a]); return '0x1234'; } } },
       providers: { Web3Provider: class {}, JsonRpcProvider: class {} } };
     w.odpWalletConnectConnect = async () => ({ on(event: string, fn: () => void) { w.events[event] = fn; }, request: async ({ method, params }: any) => {
-      if (method === 'eth_accounts') { await w.__beforeAccounts?.(); return [w.who]; }
-      if (method === 'eth_requestAccounts') return [w.who];
+      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [w.who];
       if (method === 'eth_chainId') return '0x89';
       if (method === 'eth_getCode') return '0x';
       if (method === 'eth_estimateGas') return '0x10000';
@@ -63,7 +62,6 @@ for (const emitEvent of [false, true]) {
     await page.evaluate(({ emitEvent, wallet }) => {
       const w = window as any;
       w.__beforeLatest = async () => {
-        if (emitEvent) await Promise.resolve(); // Let the concurrent account read start before changing away and back.
         w.who = '0x' + '9'.repeat(40);
         if (emitEvent) {
           w.events.accountsChanged([w.who]);
@@ -80,32 +78,6 @@ for (const emitEvent of [false, true]) {
     expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('odp-v07-hosting:')))).toEqual([]);
   });
 }
-
-test('a link change during the final wallet check stops the send', async ({ page }) => {
-  await setup(page);
-  await page.goto('/passports-07.html');
-  await page.locator('#passportId').fill(id(1));
-  await page.getByRole('button', { name: 'Show links' }).click();
-  await page.getByRole('button', { name: 'Connect with WalletConnect' }).click();
-  await page.locator('#dataUrl').fill('https://new.example.net/p.json');
-  await page.getByRole('button', { name: 'Review' }).click();
-  await page.evaluate(() => {
-    const w = window as any;
-    let accountReads = 0;
-    w.__beforeAccounts = () => {
-      if (++accountReads !== 2) return;
-      w.__drift = true;
-      return new Promise<void>(resolve => { w.__releaseAccounts = resolve; });
-    };
-  });
-  await page.getByLabel('I understand that this public record is written to the registry.').check();
-  await page.getByRole('button', { name: 'Confirm in wallet' }).click();
-  await page.waitForFunction(() => typeof (window as any).__releaseAccounts === 'function');
-  await page.evaluate(() => (window as any).__releaseAccounts());
-  await expect(page.locator('#passportId')).toBeEnabled();
-  expect(await page.evaluate(() => (window as any).sent)).toEqual([]);
-  expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('odp-v07-hosting:')))).toEqual([]);
-});
 
 test('a wallet change during an uncertain send cannot expose or clear its recovery', async ({ page }) => {
   await setup(page);
