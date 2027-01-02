@@ -125,8 +125,27 @@ async function odpWalletConnectConnect(opts) {
     },
   });
 
-  await wcSingleton.connect();
-  return wcSingleton;
+  // Relay close code 3000 refuses this site or Project ID: no pairing link will ever arrive,
+  // yet connect() keeps retrying for about a minute behind an empty QR code.
+  const provider = wcSingleton;
+  const relayer = provider.signer.client.core.relayer;
+  let onRelayError;
+  const refused = new Promise((_, reject) => {
+    onRelayError = (e) => {
+      if (/code: 3000\b/.test(e && e.message)) reject(e);
+    };
+  });
+  relayer.on("relayer_error", onRelayError);
+  try {
+    await Promise.race([provider.connect(), refused]);
+  } catch (e) {
+    if (provider.modal) provider.modal.close();
+    wcSingleton = null;
+    throw e;
+  } finally {
+    relayer.off("relayer_error", onRelayError);
+  }
+  return provider;
 }
 
 async function odpWalletConnectDisconnect() {
