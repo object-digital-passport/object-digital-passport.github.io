@@ -1,7 +1,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { prepareRegistration, register } = require('../js/odp-v07-profile.js');
+const { prepareRegistration, register, profileCardFields } = require('../js/odp-v07-profile.js');
 const { REGISTRY } = require('../js/odp-v07-reader.js');
+
+test('profile card selects only the confirmed public fields', () => {
+  const creatorId = 'P-000-000-000-001', wallet = '0x' + '1'.repeat(40);
+  assert.deepEqual(profileCardFields({ creatorId, wallet, typePrefix: '0x50', note: 'private fixture' }), {
+    id: creatorId, role: 'P', wallet
+  });
+  assert.equal(profileCardFields(null), null);
+});
 
 test('registration encodes all four roles for the pinned registry', () => {
   let actual;

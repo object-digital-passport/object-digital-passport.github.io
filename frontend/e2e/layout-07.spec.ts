@@ -35,9 +35,10 @@ for (const width of [768, 1440, 1920]) {
           const nav = box('.page > .nav');
           const cards = Array.from(document.querySelectorAll('.page > .card'), card => card.getBoundingClientRect());
           const language = document.querySelector<HTMLSelectElement>('#language')!;
-          const connect = document.querySelector<HTMLButtonElement>('#connect');
-          const label = document.createRange();
-          if (connect) label.selectNodeContents(connect);
+          // every visible block in a card sits on the card's centre axis; buttons fill the column
+          const items = Array.from(document.querySelectorAll<HTMLElement>('.card-body > *'))
+            .map(item => ({ item, r: item.getBoundingClientRect(), c: item.parentElement!.getBoundingClientRect() }))
+            .filter(({ r }) => r.width > 0 && r.height > 0);
           return {
             centered: Math.abs((header.left + header.right) / 2 - document.documentElement.clientWidth / 2),
             edgeMismatch: Math.max(...[nav, ...cards].flatMap(item =>
@@ -45,7 +46,8 @@ for (const width of [768, 1440, 1920]) {
             // the header is an inset surface: 24px padding + 1px border on each side
             languageRight: Math.abs(header.right - language.parentElement!.getBoundingClientRect().right - 25),
             languageBackground: getComputedStyle(language).backgroundColor,
-            buttonExcess: connect ? connect.getBoundingClientRect().width - label.getBoundingClientRect().width : 0,
+            offAxis: items.filter(({ r, c }) => Math.abs((r.left + r.right) - (c.left + c.right)) > 2).map(({ item }) => item.id || item.tagName),
+            buttonWidths: [...new Set(items.filter(({ item }) => item.matches('.btn')).map(({ r }) => Math.round(r.width)))].filter(w => w !== 440),
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           };
         });
@@ -54,7 +56,8 @@ for (const width of [768, 1440, 1920]) {
         expect.soft(layout.edgeMismatch, route + ' shared edges').toBeLessThanOrEqual(1);
         expect.soft(layout.languageRight, route + ' aligned language picker').toBeLessThanOrEqual(1);
         expect.soft(layout.languageBackground, route + ' language picker background').toBe('rgba(0, 0, 0, 0)');
-        expect.soft(layout.buttonExcess, route + ' button padding').toBeLessThanOrEqual(46);
+        expect.soft(layout.offAxis, route + ' off the centre axis').toEqual([]);
+        expect.soft(layout.buttonWidths, route + ' button widths other than the column').toEqual([]);
         expect.soft(layout.overflow, route + ' horizontal overflow').toBeLessThanOrEqual(0);
       }
     });
