@@ -21,6 +21,29 @@
   Object.assign(copy.en, { intro: "Enter a passport ID or odp:// locator, or paste a link to a passport, to read its registration. No wallet, password or recovery phrase is needed.", generationTitle: "Verifying against", generationLabel: "Generation", chainLabel: "Network", registryLabel: "Registry", generationNote: "Fixed in this page. A passport is never matched to a generation by its ID.", availabilityTitle: "What this page can and cannot do", notFound: "No ODP 0.7 record with this ID was found in the approved registry.", fileCheckTitle: "Check a file against this passport", fileCheckHint: "Select an original (photo or digital file). It is hashed in your browser and compared with the hashes in the verified archive. Nothing is uploaded.", fileCheckLabel: "File to compare (needs a verified .odpass first)", copyAddress: "Copy", copied: "Copied", copyFailed: "Not copied. Select the address above and copy it manually.", fileCheckBlocked: "Not available yet: first select an .odpass archive that is confirmed against the registry.", fileChecking: "Hashing the file…", fileNoMatch: "This file does not match any original declared in the passport.", fileMatch_file: "This file is identical to the digital original declared in the passport.", fileMatch_photo: "This file is identical to the primary photo declared in the passport.", fileMatch_preview: "This file is identical to the preview photo declared in the passport.", fileMatch_extra: "This file is identical to an additional photo declared in the passport, not the primary photo recorded in the registry.", fileError: "The file could not be read.", cardTitle: "Passport card, from the verified archive", description: "Description", objectType: "Object type", anchorsHash: "Anchors hash: matches the registry", unchecked: "Recorded but not verified by this page", photoAlt: "Preview photo from the archive", stateAvailable: "Available", stateAfter: "After an archive is verified", stateUnavailable: "Not available in 0.7", cap_lookup: "Look up a passport by ID, link or QR code", cap_bundle: "Check an .odpass archive against the registry", cap_file: "Compare a file with the originals in a verified archive", cap_profile: "Look up a profile", cap_nfc: "Offline NFC payload check", cap_paff: "P affiliation audit", cap_attest: "Anchor a document hash (sends a transaction)", registry: "Registry", edition: "Edition" });
   Object.assign(copy.ru, { intro: "Введите номер паспорта, адрес odp:// или ссылку на паспорт, чтобы прочитать запись в реестре. Кошелёк, пароль и секретная фраза не нужны.", generationTitle: "Проверка выполняется по", generationLabel: "Поколение", chainLabel: "Сеть", registryLabel: "Реестр", generationNote: "Зафиксировано в этой странице. Поколение никогда не определяется по номеру паспорта.", availabilityTitle: "Что эта страница умеет и не умеет", notFound: "В утверждённом реестре ODP 0.7 нет записи с таким номером.", fileCheckTitle: "Сверить файл с паспортом", fileCheckHint: "Выберите оригинал (фото или цифровой файл). Хеш считается в браузере и сравнивается с хешами проверенного архива. Ничего не отправляется.", fileCheckLabel: "Файл для сверки (сначала нужен проверенный .odpass)", copyAddress: "Копировать", copied: "Скопировано", copyFailed: "Не скопировано. Выделите адрес выше и скопируйте вручную.", fileCheckBlocked: "Пока недоступно: сначала выберите архив .odpass, подтверждённый по реестру.", fileChecking: "Считаем хеш файла…", fileNoMatch: "Файл не совпадает ни с одним оригиналом, указанным в паспорте.", fileMatch_file: "Файл идентичен цифровому оригиналу, указанному в паспорте.", fileMatch_photo: "Файл идентичен основной фотографии, указанной в паспорте.", fileMatch_preview: "Файл идентичен фотографии-превью, указанной в паспорте.", fileMatch_extra: "Файл идентичен дополнительной фотографии, указанной в паспорте, а не основной, записанной в реестре.", fileError: "Не удалось прочитать файл.", cardTitle: "Карточка паспорта из проверенного архива", description: "Описание", objectType: "Тип объекта", anchorsHash: "Хеш якорей: совпадает с реестром", unchecked: "Записано, но эта страница не проверяет", photoAlt: "Фотография-превью из архива", stateAvailable: "Доступно", stateAfter: "После проверки архива", stateUnavailable: "Недоступно в 0.7", cap_lookup: "Найти паспорт по номеру, ссылке или QR-коду", cap_bundle: "Сверить архив .odpass с реестром", cap_file: "Сверить файл с оригиналами проверенного архива", cap_profile: "Найти профиль", cap_nfc: "Проверка офлайн-данных NFC", cap_paff: "Аудит принадлежности P", cap_attest: "Закрепить хеш документа (отправляет транзакцию)", registry: "Реестр", edition: "Тираж" });
 
+  Object.assign(copy.en, {
+    downloadPassportJson: "Download passport JSON",
+    passportNaming: "did:odp is an ODP naming convention. There is no DID resolver.",
+    historyTitle: "Passport history", historyLoading: "Reading finalized events…",
+    historyUnavailable: "Not all records loaded.", historyEmpty: "No events recorded.",
+    historyRegistry: "Passport registry", historyJournal: "Statement journal",
+    PassportMinted: "Passport registered", PassportFinalizedForPrint: "Confirmed for print", PassportRevoked: "Passport withdrawn",
+    StatementPublished: "Statement published", StatementStatusChanged: "Statement status changed",
+    statementActive: "Active", statementRetracted: "Retracted", statementSuperseded: "Superseded",
+    statementNumber: "Statement", statementSuccessor: "Successor",
+  });
+  Object.assign(copy.ru, {
+    downloadPassportJson: "Скачать JSON паспорта",
+    passportNaming: "did:odp — условное имя ODP. DID-резолвера нет.",
+    historyTitle: "История паспорта", historyLoading: "Читаем финализированные события…",
+    historyUnavailable: "Загружены не все записи.", historyEmpty: "Событий нет.",
+    historyRegistry: "Реестр паспортов", historyJournal: "Журнал заявлений",
+    PassportMinted: "Паспорт зарегистрирован", PassportFinalizedForPrint: "Подтверждён для печати", PassportRevoked: "Паспорт отозван",
+    StatementPublished: "Заявление опубликовано", StatementStatusChanged: "Статус заявления изменён",
+    statementActive: "Действует", statementRetracted: "Отозвано", statementSuperseded: "Заменено",
+    statementNumber: "Заявление", statementSuccessor: "Преемник",
+  });
+
   window.ODPLocale?.mountPage("verify-07", copy, initializeWorkflow);
 })(function (i18n) {
   'use strict';
@@ -193,6 +216,51 @@
     fileResult.dataset.state = !verified ? "blocked" : fileOutcome ? fileOutcome.kind : "";
     fileResult.textContent = !verified ? text("fileCheckBlocked") : fileOutcome ? text(fileOutcome.key) : "";
   }
+  function renderHistory() {
+    const section = document.getElementById("passport-history");
+    if (!section) return;
+    section.replaceChildren();
+    const add = (parent, tag, value) => {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      parent.appendChild(element);
+      return element;
+    };
+    add(section, "h3", text("historyTitle")).id = "passport-history-title";
+    if (!state.history) {
+      add(section, "p", text("historyLoading"));
+      return;
+    }
+    for (const [key, label] of [["registry", "historyRegistry"], ["journal", "historyJournal"]]) {
+      const source = state.history[key];
+      add(section, "h4", text(label));
+      if (!source?.complete || !source.events.length) {
+        add(section, "p", text(source?.complete ? "historyEmpty" : "historyUnavailable"));
+        continue;
+      }
+      const list = add(section, "ol", "");
+      for (const event of source.events) {
+        const date = new Date(event.timestamp * 1000).toLocaleString(getLocale(), { timeZoneName: "short" });
+        const row = add(list, "li", text(event.name) + " · " + date + " · " + text("block") + " " + event.blockNumber);
+        if (event.statementId) {
+          const status = ["", "statementActive", "statementRetracted", "statementSuperseded"][event.status];
+          const successor = event.successorId === "0" ? "" : " · " + text("statementSuccessor") + " #" + event.successorId;
+          add(row, "p", text("statementNumber") + " #" + event.statementId + " · " + text(status) + successor);
+        }
+      }
+    }
+  }
+  async function loadHistory(current, client) {
+    try {
+      const journalAbi = await fetch("backend/config/odp-0.7/ODPStatementJournal.json")
+        .then(response => response.ok ? response.json() : null).catch(() => null);
+      if (state !== current) return;
+      current.history = await client.readPassportHistory(current.record, journalAbi);
+    } catch (_) {
+      current.history = {};
+    }
+    if (state === current) renderHistory();
+  }
   function render() {
     scanStatus.textContent = scanMessage ? text(scanMessage) : "";
     renderProfile();
@@ -253,6 +321,31 @@
       result.appendChild(card);
     }
     append("p", text("detail"));
+    if (r.header.passportId) {
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "btn btn-sec";
+      download.textContent = text("downloadPassportJson");
+      download.addEventListener("click", () => {
+        const json = JSON.stringify(view.passportDocument(r), null, 2) + "\n";
+        const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = r.header.passportId + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      append("p", text("passportNaming"));
+      result.appendChild(download);
+      if (state.historyClient) {
+        const section = document.createElement("section");
+        section.id = "passport-history";
+        section.className = "vcard";
+        section.setAttribute("aria-labelledby", "passport-history-title");
+        result.appendChild(section);
+        renderHistory();
+      }
+    }
   }
   const copyButton = document.getElementById("copy-registry");
   let copyKey = null, copyTimer;
@@ -293,12 +386,13 @@
       const response = await fetch("backend/config/odp-0.7/ObjectDigitalPassport.json");
       if (!response.ok) throw new Error("ABI unavailable");
       const abi = await response.json();
-      let record, edition, activationBlock, error;
+      let record, edition, activationBlock, error, historyClient;
       for (const endpoint of ["https://polygon.drpc.org", "https://polygon-bor-rpc.publicnode.com"]) {
         try {
           const provider = new ethers.providers.JsonRpcProvider({url:endpoint,timeout:10000}, { name: "polygon", chainId: 137 });
           const client = await ODPV07Reader.open(provider, abi, ethers);
           record = await client.readPassport(id);
+          if (typeof client.readPassportHistory === "function") historyClient = client;
           if ((Number(record.media.anchorTypesMask) & 4096) !== 0 && [2, 3].includes(Number(record.classification.editionModel))) {
             try {
               const editionResponse = await fetch("backend/config/odp-0.7/ODPEditionUnits.json");
@@ -319,7 +413,8 @@
         } catch (err) { error = err; }
       }
       if (!record) throw error || new Error("Registry unavailable");
-      state = { kind: "record", record, edition, activationBlock };
+      state = { kind: "record", record, edition, activationBlock, historyClient };
+      if (historyClient) void loadHistory(state, historyClient);
     } catch (err) { state = view && view.lookupFailure(err) === "notFound" ? { kind: "notFound", id } : { kind: "error" }; }
     finally { busy = false; submit.disabled = false; bundleFile.disabled = false; field.disabled = false; unit.disabled = false; render(); }
   });
@@ -350,7 +445,9 @@
             const client = await ODPV07Reader.open(provider, abi, ethers);
             const verified = await ODPV07Bundle.verifyEntries(entries, generation, client, ethers, editionAbi);
             const passport = verified.documents.passport, shown = (passport.anchors.find(a => a.type === "photo" && a.data && a.data.role === "preview") || passport.anchors.find(a => a.type === "photo")), bytes = shown && entries.find(e => e.name === "files/" + shown.hash.slice(7)).bytes, mime = bytes && view.imageType(bytes);
-            state = { kind: "record", record: verified.record, edition: verified.edition, bundleVerified: true, passport, photoUrl: mime && bytes.length <= 5242880 ? URL.createObjectURL(new Blob([bytes], { type: mime })) : null, editionAddressListVerified: verified.editionAddressList === "verified" }; break;
+            state = { kind: "record", record: verified.record, edition: verified.edition, bundleVerified: true, passport, photoUrl: mime && bytes.length <= 5242880 ? URL.createObjectURL(new Blob([bytes], { type: mime })) : null, editionAddressListVerified: verified.editionAddressList === "verified", historyClient: typeof client.readPassportHistory === "function" ? client : null };
+            if (state.historyClient) void loadHistory(state, client);
+            break;
           } catch (_) {}
         }
       } catch (_) {}

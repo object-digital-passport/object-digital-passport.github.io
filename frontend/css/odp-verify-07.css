@@ -51,3 +51,7 @@
 #result + label { display: block; margin-top: 20px; }
 @media (max-width: 520px) { .generation code { font-size: .6875rem; } .btn-copy { display: block; margin: 8px 0 0; } }
 .filecheck label { margin-top: 12px; }
+#passport-history h4 { margin: 16px 0 6px; font-weight: 500; }
+#passport-history ol { margin: 0; padding-inline-start: 1.5rem; line-height: 1.5; }
+#passport-history li + li { margin-top: 8px; }
+#passport-history li p { margin: 2px 0 0; color: var(--text2); }

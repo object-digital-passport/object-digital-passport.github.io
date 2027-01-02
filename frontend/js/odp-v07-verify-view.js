@@ -45,5 +45,29 @@
     const data = [err.data, err.error && err.error.data, err.error && err.error.error && err.error.error.data].find(d => typeof d === "string");
     return data && data.toLowerCase() === ecData(code) ? "notFound" : "error";
   }
-  return Object.freeze({ declaredFiles, matchFileHash, uncheckedAnchors, imageType, lookupFailure });
+  function passportDocument(record) {
+    const { header, classification, media, release } = record;
+    return {
+      id: "did:odp:passport:" + header.passportId,
+      odpPassport: {
+        passportId: header.passportId,
+        profileId: header.creatorId,
+        title: header.title,
+        authorName: header.authorName,
+        objectType: header.objectType,
+        dataHash: media.dataHash,
+        anchorsHash: media.anchorsHash,
+        revoked: classification.revoked,
+        registeredAt: String(classification.timestamp),
+        printFinalizedAt: String(release.printFinalizedAt),
+        snapshot: {
+          chainId: String(record.chainId),
+          registry: record.registry,
+          blockNumber: String(record.blockNumber),
+          blockHash: record.blockHash,
+        },
+      },
+    };
+  }
+  return Object.freeze({ declaredFiles, matchFileHash, uncheckedAnchors, imageType, lookupFailure, passportDocument });
 });
